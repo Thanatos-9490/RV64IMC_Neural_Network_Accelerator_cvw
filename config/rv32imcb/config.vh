@@ -31,6 +31,8 @@ localparam logic ZIFENCEI_SUPPORTED = 0; // Instruction-Fetch fence
 localparam logic ZICSR_SUPPORTED    = 1; // CSR Instructions
 localparam logic ZICCLSM_SUPPORTED  = 0; // Misaligned loads/stores
 localparam logic ZICOND_SUPPORTED   = 0; // Integer conditional operations
+localparam logic XQNN_SUPPORTED     = 0; // Xqnn: custom quantized-NN instructions qmac8, qreq (project extension)
+localparam logic XQNN_LDPI_SUPPORTED = 0; // Xqnn ldpi (post-increment 64-bit load), RV64 only
 
 // Multiplication & division extensions
 // M implies (and in the configuration file requires) Zmmul

@@ -59,6 +59,11 @@ module controller import cvw::*; #(parameter cvw_t P) (
   output logic        IFUPrefetchE,            // instruction prefetch
   output logic        LSUPrefetchM,            // data prefetch
   output logic [1:0]  ForwardAE, ForwardBE,    // Select signals for forwarding multiplexers
+  output logic [1:0]  ForwardCE,               // Xqnn: forwarding select for the qmac8 accumulator (rd) operand
+  output logic        XqmacE, XqreqE,          // Xqnn: qmac8 / qreq instruction in Execute stage
+  output logic        XldpiE,                  // Xqnn: ldpi (post-increment load) in Execute stage
+  output logic        PtrWriteW,               // Xqnn: ldpi writes its updated base register (second write port)
+  output logic [4:0]  PtrRdW,                  // Xqnn: base register written by ldpi in Writeback
   // Memory stage control signals
   input  logic        StallM, FlushM,          // Stall, flush Memory stage
   output logic [1:0]  MemRWE,                  // Mem read/write: MemRWE[1] = 1 for read, MemRWE[0] = 1 for write
@@ -233,6 +238,13 @@ module controller import cvw::*; #(parameter cvw_t P) (
     assign IWValidFunct3D = 1'b1;
   end
 
+  // Xqnn custom-0 decode: qmac8 = funct7 0000001, qreq = funct7 0000010, funct3 = 000
+  logic XqmacD, XqreqD, XqnnFunctD;
+  // funct3 = 000 qmac8, 001 qmac16 (low weight half), 010 qmac16 (high weight half)
+  assign XqmacD     = (OpD == 7'b0001011) & ((Funct3D == 3'b000) | (Funct3D == 3'b001) | (Funct3D == 3'b010)) & (Funct7D == 7'b0000001);
+  assign XqreqD     = (OpD == 7'b0001011) & (Funct3D == 3'b000) & (Funct7D == 7'b0000010);
+  assign XqnnFunctD = XqmacD | XqreqD;
+
   // Main Instruction Decoder
   /* verilator lint_off CASEINCOMPLETE */
   always_comb begin
@@ -243,6 +255,10 @@ module controller import cvw::*; #(parameter cvw_t P) (
                       ControlsD = `CTRLW'b1_000_01_10_001_0_0_0_0_0_0_0_0_0_00_0_0; // loads
       7'b0000111: if (FLSFunctD)
                       ControlsD = `CTRLW'b0_000_01_10_001_0_0_0_0_0_0_0_0_0_00_0_1; // flw - only legal if FP supported
+      7'b0001011: if (P.XQNN_SUPPORTED & XqnnFunctD)
+                      ControlsD = `CTRLW'b1_000_00_00_000_0_0_0_0_0_0_0_0_0_00_0_0; // Xqnn custom-0: qmac8, qreq (R-type, result replaced in datapath)
+      7'b0101011: if (P.XQNN_LDPI_SUPPORTED & P.XLEN == 64 & Funct3D == 3'b000 & RdD != Rs1D)
+                      ControlsD = `CTRLW'b1_000_01_10_001_0_0_0_0_0_0_0_0_0_00_0_0; // Xqnn ldpi custom-1: ld rd,(rs1); rs1 += imm (rd == rs1 is illegal)
       7'b0001111: if (FenceFunctD) begin
                     if (P.ZIFENCEI_SUPPORTED)
                       ControlsD = `CTRLW'b0_000_00_00_000_0_0_0_0_0_0_0_1_0_00_0_0; // fence
@@ -420,6 +436,27 @@ module controller import cvw::*; #(parameter cvw_t P) (
   flopenrc #(45) controlregE(clk, reset, FlushE, ~StallE,
                              {ALUSelectD, RegWriteD, ResultSrcD, MemRWD, JumpD, BranchD, ALUSrcAD, ALUSrcBD, ALUResultSrcD, CSRReadD, CSRWriteD, PrivilegedD, Funct3D, Funct7D, W64D, BUW64D, SubArithD, MDUD, AtomicD, InvalidateICacheD, FlushDCacheD, FenceD, CMOpD, IFUPrefetchD, LSUPrefetchD, CZeroD, InstrValidD},
                              {ALUSelectE, IEURegWriteE, ResultSrcE, MemRWE, JumpE, BranchE, ALUSrcAE, ALUSrcBE, ALUResultSrcE, CSRReadE, CSRWriteE, PrivilegedE, Funct3E, Funct7E, W64E, UW64E, SubArithE, MDUE, AtomicE, InvalidateICacheE, FlushDCacheE, FenceE, CMOpE, IFUPrefetchE, LSUPrefetchE, CZeroE, InstrValidE});
+  logic XqmacLegalD, XqreqLegalD;                // decoded and not squashed by an illegal-instruction override
+  assign XqmacLegalD = P.XQNN_SUPPORTED & XqmacD;
+  assign XqreqLegalD = P.XQNN_SUPPORTED & XqreqD;
+  flopenrc #(2)  XqnnEReg(clk, reset, FlushE, ~StallE, {XqmacLegalD, XqreqLegalD}, {XqmacE, XqreqE});
+
+  // ldpi: custom-1 (0x2b), I-type, funct3 = 000.  It behaves as a 64-bit load whose address is rs1 (no offset);
+  // the ALU computes rs1 + imm, which is written back to rs1 through a second register-file write port in W.
+  logic XldpiLegalD, XldpiM, PtrWriteM;
+  logic [4:0] Rs1M;
+  assign XldpiLegalD = P.XQNN_LDPI_SUPPORTED & (OpD == 7'b0101011) & (Funct3D == 3'b000) & (RdD != Rs1D);
+  flopenrc #(1)  XldpiEReg(clk, reset, FlushE, ~StallE, XldpiLegalD, XldpiE);
+  flopenrc #(1)  XldpiMReg(clk, reset, FlushM, ~StallM, XldpiE, XldpiM);
+  flopenrc #(1)  PtrWMReg(clk, reset, FlushW, ~StallW, XldpiM, PtrWriteW);
+  flopenrc #(5)  Rs1MReg(clk, reset, FlushM, ~StallM, Rs1E, Rs1M);
+  flopenrc #(5)  Rs1WReg(clk, reset, FlushW, ~StallW, Rs1M, PtrRdW);
+  assign PtrWriteM = XldpiM;
+  // the updated base is not forwarded: stall Decode while an older ldpi that will update a source (or qmac8 accumulator) is in E or M
+  logic PtrStallD;
+  assign PtrStallD = P.XQNN_LDPI_SUPPORTED &
+                     ((XldpiE & (Rs1E != 5'b0) & ((Rs1D == Rs1E) | (Rs2D == Rs1E) | (XqmacD & RdD == Rs1E))) |
+                      (PtrWriteM & (Rs1M != 5'b0) & ((Rs1D == Rs1M) | (Rs2D == Rs1M) | (XqmacD & RdD == Rs1M))));
   flopenrc #(5)  Rs1EReg(clk, reset, FlushE, ~StallE, Rs1D, Rs1E);
   flopenrc #(5)  Rs2EReg(clk, reset, FlushE, ~StallE, Rs2D, Rs2E);
   flopenrc #(5)  RdEReg(clk, reset, FlushE, ~StallE, RdD, RdE);
@@ -442,7 +479,7 @@ module controller import cvw::*; #(parameter cvw_t P) (
 
   // Memory stage pipeline control register
   flopenrc #(25) controlregM(clk, reset, FlushM, ~StallM,
-                             {RegWriteE, ResultSrcE, MemRWE, CSRReadE, CSRWriteE, PrivilegedE, Funct3E, FWriteIntE, AtomicE, InvalidateICacheE, FlushDCacheE, FenceE, InstrValidE, IntDivE, CMOpE, LSUPrefetchE},
+                             {RegWriteE, ResultSrcE, MemRWE, CSRReadE, CSRWriteE, PrivilegedE, (XldpiE ? 3'b011 : Funct3E), FWriteIntE, AtomicE, InvalidateICacheE, FlushDCacheE, FenceE, InstrValidE, IntDivE, CMOpE, LSUPrefetchE},
                              {RegWriteM, ResultSrcM, MemRWM, CSRReadM, CSRWriteM, PrivilegedM, Funct3M, FWriteIntM, AtomicM, InvalidateICacheM, FlushDCacheM, FenceM, InstrValidM, IntDivM, CMOpM, LSUPrefetchM});
   flopenrc #(5)  RdMReg(clk, reset, FlushM, ~StallM, RdE, RdM);
 
@@ -466,15 +503,22 @@ module controller import cvw::*; #(parameter cvw_t P) (
     if (Rs2E != 5'b0)
       if      ((Rs2E == RdM) & RegWriteM) ForwardBE = 2'b10;
       else if ((Rs2E == RdW) & RegWriteW) ForwardBE = 2'b01;
+
+    // Xqnn: the qmac8 accumulator is the instruction's own rd (RdE) read in Decode through the third port
+    ForwardCE = 2'b00;
+    if (RdE != 5'b0)
+      if      ((RdE == RdM) & RegWriteM) ForwardCE = 2'b10;
+      else if ((RdE == RdW) & RegWriteW) ForwardCE = 2'b01;
   end
 
   // Stall on dependent operations that finish in Mem Stage and can't bypass in time
   // Structural hazard causes stall if any of these events occur
-  assign MatchDE = ((Rs1D == RdE) | (Rs2D == RdE)) & (RdE != 5'b0); // Decode-stage instruction source depends on result from execute stage instruction
+  // qmac8 also reads rd (accumulator) in Decode, so it matches on RdD as well
+  assign MatchDE = ((Rs1D == RdE) | (Rs2D == RdE) | (P.XQNN_SUPPORTED & XqmacD & (RdD == RdE))) & (RdE != 5'b0); // Decode-stage instruction source depends on result from execute stage instruction
   assign LoadStallD = (MemReadE | SCE) & MatchDE;
   assign StoreStallD = MemRWD[1] & MemRWE[0];   // Store or AMO followed by load or AMO
   assign CSRRdStallD = CSRReadE & MatchDE;
   assign MDUStallD = MDUE & MatchDE; // Int mult/div is at least two cycle latency, even when coming from the FDIV
   assign FCvtIntStallD = FCvtIntE & MatchDE; // FPU to Integer transfers have single-cycle latency except fcvt
-  assign StructuralStallD = LoadStallD | StoreStallD | CSRRdStallD | MDUStallD | FCvtIntStallD;
+  assign StructuralStallD = LoadStallD | StoreStallD | CSRRdStallD | MDUStallD | FCvtIntStallD | PtrStallD;
 endmodule

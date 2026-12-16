@@ -66,7 +66,7 @@ def synthsintocsv():
         )
 
         for oneSynth in allSynths:
-            module, width, risc, tech, freq = specReg.findall(oneSynth)[1:6]
+            module, width, _risc, tech, freq = specReg.findall(oneSynth)[1:6]
             tech = tech[:-2]
             metrics = []
             for phrase in [["Path Slack", "qor"], ["Design Area", "qor"], ["100", "power"]]:
@@ -391,7 +391,7 @@ def makeCoefTable():
                         norm = techdict[var]
                         metL += [m / norm for m in metric]
 
-                    xp, pred, coefs, r2 = regress(widths * 2, metL, fits, ale)
+                    _xp, _pred, coefs, r2 = regress(widths * 2, metL, fits, ale)
                     coefs = np.ndarray.tolist(coefs)
                     coefsToWrite = [None] * 5
                     fitTerms = "clsgn"
@@ -445,7 +445,7 @@ def makeEqTable():
                             norm = techdict[var]
                             metL += [m / norm for m in metric]
 
-                        xp, pred, coefs, r2 = regress(widths * 2, metL, fits, ale)
+                        _xp, _pred, coefs, _r2 = regress(widths * 2, metL, fits, ale)
                         coefs = np.ndarray.tolist(coefs)
                         eqs += [genLegend(fits, coefs, ale=ale)]
             row = [module] + eqs
@@ -501,7 +501,7 @@ def freqPlot(tech, mod, width):
 
     median = np.median(list(flatten(freqsL)))
 
-    f, (ax1, ax2) = plt.subplots(2, 1, sharex=True)
+    _f, (ax1, ax2) = plt.subplots(2, 1, sharex=True)
     for ax in (ax1, ax2):
         ax.ticklabel_format(useOffset=False, style="plain")
 
@@ -619,7 +619,7 @@ def plotPPA(mod, freq=None, norm=True, aleOpt=False):
     overlays data from both techs
     """
     with mpl.rc_context({"figure.figsize": (7, 3.46)}):
-        fig, axs = plt.subplots(2, 2)
+        _fig, axs = plt.subplots(2, 2)
 
     arr = [["delay", "area"], ["lpower", "denergy"]]
 
@@ -717,12 +717,12 @@ def muxPlot(fits="clsgn", norm=True):
                 # print(spec.tech, ' ', metric)
 
             if len(metric) == 3:  # don't include the spec if we don't have points for all
-                xp, pred, coefs, r2 = regress(inputs, metric, fits, ale=False)
+                xp, pred, _coefs, _r2 = regress(inputs, metric, fits, ale=False)
                 ax.scatter(inputs, metric, color=spec.color, marker=spec.shape)
                 ax.plot(xp, pred, color=spec.color, linestyle=ls)
                 allMetrics += metric
 
-        xp, pred, coefs, r2 = regress(allInputs, allMetrics, fits)
+        xp, pred, _coefs, _r2 = regress(allInputs, allMetrics, fits)
         ax.plot(xp, pred, color="red", linestyle=ls)
         fullLeg += [lines.Line2D([0], [0], color="red", label=crit, linestyle=ls)]
 

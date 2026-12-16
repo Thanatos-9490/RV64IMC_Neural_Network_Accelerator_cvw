@@ -22,6 +22,11 @@ module datapath import cvw::*; #(parameter cvw_t P) (
   input  logic [2:0]        ImmSrcD,                 // Selects type of immediate extension
   input  logic [31:0]       InstrD,                  // Instruction in Decode stage
   input  logic [4:0]        Rs1D, Rs2D, Rs2E,        // Source registers
+  input  logic [1:0]        ForwardCE,               // Xqnn: forwarding select for the accumulator operand
+  input  logic              XqmacE, XqreqE,          // Xqnn: qmac8 / qreq in Execute stage
+  input  logic              XldpiE,                  // Xqnn: ldpi in Execute stage
+  input  logic              PtrWriteW,               // Xqnn: ldpi base-register write enable in Writeback
+  input  logic [4:0]        PtrRdW,                  // Xqnn: ldpi base register in Writeback
   // Execute stage signals
   input  logic [P.XLEN-1:0] PCE,                     // PC in Execute stage
   input  logic [P.XLEN-1:0] PCLinkE,                 // PC + 4 (of instruction in Execute stage)
@@ -64,12 +69,12 @@ module datapath import cvw::*; #(parameter cvw_t P) (
 );
 
   // Decode stage signals
-  logic [P.XLEN-1:0] R1D, R2D;                       // Read data from Rs1 (RD1), Rs2 (RD2)
+  logic [P.XLEN-1:0] R1D, R2D, R3D;                     // Read data from Rs1 (RD1), Rs2 (RD2)
   logic [P.XLEN-1:0] ImmExtD;                        // Extended immediate in Decode stage
   // Execute stage signals
-  logic [P.XLEN-1:0] R1E, R2E;                       // Source operands read from register file
+  logic [P.XLEN-1:0] R1E, R2E, R3E, ForwardedSrcCE, XqnnResultE;                     // Source operands read from register file
   logic [P.XLEN-1:0] ImmExtE;                        // Extended immediate in Execute stage
-  logic [P.XLEN-1:0] SrcAE, SrcBE;                   // ALU operands
+  logic [P.XLEN-1:0] SrcAE, SrcBE, SrcBEPre;                   // ALU operands
   logic [P.XLEN-1:0] ALUResultE, AltResultE, IEUResultE; // ALU result, Alternative result (ImmExtE or PC+4), result of execution stage
   logic [P.XLEN-1:0] IEUAdrRawE;                     // ALU sum before clearing bit 0 of a jump target
   // Memory stage signals
@@ -83,7 +88,7 @@ module datapath import cvw::*; #(parameter cvw_t P) (
   logic [P.XLEN-1:0] MulDivResultW;                  // Multiply always comes from MDU.  Divide could come from MDU or FPU (when using fdivsqrt for integer division)
 
   // Decode stage
-  regfile #(P.XLEN, P.E_SUPPORTED, P.LATCH_BASED_REGISTERFILE) regf(clk, reset, RegWriteW, Rs1D, Rs2D, RdW, ResultW, R1D, R2D);
+  regfile #(P.XLEN, P.E_SUPPORTED, P.LATCH_BASED_REGISTERFILE) regf(clk, reset, RegWriteW, Rs1D, Rs2D, RdW, InstrD[11:7], ResultW, R1D, R2D, R3D, PtrWriteW & P.XQNN_LDPI_SUPPORTED, PtrRdW, PtrW);
   extend #(P)        ext(.InstrD(InstrD[31:7]), .ImmSrcD, .ImmExtD);
 
   // Execute stage pipeline register and logic
@@ -95,13 +100,33 @@ module datapath import cvw::*; #(parameter cvw_t P) (
   mux3  #(P.XLEN)  fbemux(R2E, ResultW, IFResultM, ForwardBE, ForwardedSrcBE);
   comparator #(P.XLEN) comp(ForwardedSrcAE, ForwardedSrcBE, BranchSignedE, FlagsE);
   mux2  #(P.XLEN)  srcamux(ForwardedSrcAE, PCE, ALUSrcAE, SrcAE);
-  mux2  #(P.XLEN)  srcbmux(ForwardedSrcBE, ImmExtE, ALUSrcBE, SrcBE);
+  mux2  #(P.XLEN)  srcbmux(ForwardedSrcBE, ImmExtE, ALUSrcBE, SrcBEPre);
+  // ldpi: the load address is rs1 itself (offset 0); rs1 + imm is the updated base, carried to W
+  assign SrcBE = (P.XQNN_LDPI_SUPPORTED & XldpiE) ? '0 : SrcBEPre;
+  logic [P.XLEN-1:0] PtrE, PtrM, PtrW;
+  assign PtrE = ForwardedSrcAE + ImmExtE;
+  flopenrc #(P.XLEN) PtrMReg(clk, reset, FlushM, ~StallM, PtrE, PtrM);
+  flopenrc #(P.XLEN) PtrWReg(clk, reset, FlushW, ~StallW, PtrM, PtrW);
+  // Xqnn: qmac8 / qreq execute combinationally in the Execute stage (see xqnn.sv).  The accumulator
+  // (rd of qmac8) is read through a third register file port and forwarded like rs1/rs2.
+  if (P.XQNN_SUPPORTED) begin : xqnn
+    flopenrc #(P.XLEN) RD3EReg(clk, reset, FlushE, ~StallE, R3D, R3E);
+    mux3  #(P.XLEN)  fcemux(R3E, ResultW, IFResultM, ForwardCE, ForwardedSrcCE);
+    xqnn  #(P.XLEN)  xqnnunit(.SrcA(ForwardedSrcAE), .SrcB(ForwardedSrcBE), .SrcC(ForwardedSrcCE), .Funct3(Funct3E),
+                              .QmacE(XqmacE), .QreqE(XqreqE), .ResultE(XqnnResultE));
+  end else begin : xqnn
+    assign R3E = '0;
+    assign ForwardedSrcCE = '0;
+    assign XqnnResultE = '0;
+  end
   alu   #(P)       alu(SrcAE, SrcBE, W64E, UW64E, SubArithE, ALUSelectE, BSelectE, ZBBSelectE, Funct3E, Funct7E, Rs2E, BALUControlE, BMUActiveE, CZeroE, ALUResultE, IEUAdrRawE);
   // jalr sets the least significant bit of the target address to zero.  jal and branch targets are
   // always even, so masking on JumpE alone is sufficient and leaves load/store addresses untouched.
   assign IEUAdrE = {IEUAdrRawE[P.XLEN-1:1], IEUAdrRawE[0] & ~JumpE};
   mux2  #(P.XLEN)  altresultmux(ImmExtE, PCLinkE, JumpE, AltResultE);
-  mux2  #(P.XLEN)  ieuresultmux(ALUResultE, AltResultE, ALUResultSrcE, IEUResultE);
+  logic [P.XLEN-1:0] BaseResultE;                    // result of ALU or lui/jal link before the Xqnn override
+  mux2  #(P.XLEN)  ieuresultmux(ALUResultE, AltResultE, ALUResultSrcE, BaseResultE);
+  assign IEUResultE = (P.XQNN_SUPPORTED & (XqmacE | XqreqE)) ? XqnnResultE : BaseResultE;
 
   // Memory stage pipeline register
   flopenrc #(P.XLEN) SrcAMReg(clk, reset, FlushM, ~StallM, SrcAE, SrcAM);

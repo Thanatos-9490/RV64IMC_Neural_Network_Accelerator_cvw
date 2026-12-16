@@ -319,7 +319,7 @@ def ReportAsGraph(benchmarkDict, bar, FileName):
                 sequences[typ].append((entries if not args.size else int(size/8) ,value))
         # then graph the common typ as a single line+scatter plot
         # finally repeat for all typs of branch predictors and overlay
-        fig, axes = plt.subplots()
+        _fig, axes = plt.subplots()
         index = 0
         if(args.invert): plt.title(titlesInvert[ReportPredictorType])
         else: plt.title(titles[ReportPredictorType])

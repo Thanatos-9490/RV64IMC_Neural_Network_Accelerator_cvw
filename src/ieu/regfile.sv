@@ -20,8 +20,12 @@ module regfile #(parameter XLEN, E_SUPPORTED, LATCH_BASED) (
   input  logic             clk, reset,
   input  logic             we3,                 // Write enable
   input  logic [4:0]       a1, a2, a3,          // Source registers to read (a1, a2), destination register to write (a3)
+  input  logic [4:0]       a4,                  // Xqnn: third read port (the accumulator register rd of qmac8)
   input  logic [XLEN-1:0]  wd3,                 // Write data for port 3
-  output logic [XLEN-1:0]  rd1, rd2);           // Read data for ports 1, 2
+  output logic [XLEN-1:0]  rd1, rd2, rd4,       // Read data for ports 1, 2, 4
+  input  logic             we5,                 // Xqnn ldpi: second write port (updated base register)
+  input  logic [4:0]       a5,
+  input  logic [XLEN-1:0]  wd5);
 
   localparam NUMREGS = E_SUPPORTED ? 16 : 32;   // only 16 registers in E mode
 
@@ -52,9 +56,13 @@ module regfile #(parameter XLEN, E_SUPPORTED, LATCH_BASED) (
   end else begin : regs
     always_ff @(negedge clk)
       if (reset) for (i=1; i<NUMREGS; i++) rf[i] <= '0;
-      else       if (we3)                  rf[a3] <= wd3;
+      else begin
+        if (we5 & (a5 != 0)) rf[a5] <= wd5;           // Xqnn ldpi updated base (second write port)
+        if (we3)             rf[a3] <= wd3;           // normal write wins if both name the same register (never: rd != rs1)
+      end
   end
 
   assign rd1 = (a1 != 0) ? rf[a1] : 0;
   assign rd2 = (a2 != 0) ? rf[a2] : 0;
+  assign rd4 = (a4 != 0) ? rf[a4] : 0;
 endmodule

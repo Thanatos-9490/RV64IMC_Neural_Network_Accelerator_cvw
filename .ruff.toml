@@ -34,3 +34,8 @@ ignore = [
   "B9",             # overly opinionated rules
   "RUF005",         # iterable unpacking in list
 ]
+
+[lint.per-file-ignores]
+# XQNN report/codegen scripts emit C headers and tables with printf-style templates;
+# keep the percent formatting to preserve the generated output byte-for-byte
+"tests/xqnn/**" = ["UP031"]
