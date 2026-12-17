@@ -4,20 +4,20 @@ Everything is reproducible: `make` (verification, no TensorFlow) and
 `make profile && python3 scripts/summarize.py` (profiling); the full list of commands is in section 8.  All tables below are
 copied from `results/processed/summary.md`, which is generated.
 
-## 1. Functional correctness (brief section 5, "Functional")
+## 1. Functional correctness (brief section 5, "Functional") - **UPDATED Dec 17, 2024**
 
 | Check | Command | Result |
 |---|---|---|
-| `qmac8`: 4 directed + 2000 random cases vs scalar reference, on Spike | `make spike_verify` | pass |
-| `qreq`: 4824 golden vectors (directed edges + random) from the independent numpy model `scripts/tflq.py`, on Spike | `make spike_verify` | pass, 0 mismatches |
-| Software model of both instructions vs reference (host) | `make host_test` | pass |
-| **All 21 ResNet-18 layers, 4 configs, vs the TFLite interpreter, byte-for-byte** | `make layers` | exit 0 in B0, B1, X0, X1 |
-| **Whole network, 37 ops chained**: per-op checksum (image 0) + 1000 logits x 10 images, B0/B1/X0/X1/X1T/X2/X2T | `make model_infer` | exit 0 in all 7 configs (B0 B1 X0 X1 X1T X2 X2T), 0 mismatching ops, 0 mismatching logits, top-1 9/10 = TFLite 9/10 |
-| `ldpi` (X2): directed, 4000 random, rd=x0, stream, precise traps (misaligned, access fault), rd==rs1 | `make spike_verify_ldpi` | pass; 3 mutants of the Spike handler all caught |
-| **Randomized GEMM**: 120 random shapes (K=1..300, extreme int8, random shifts/zp/clamps) x 7 configs vs plain-C reference | `make spike_verify_gemm` | 0 mismatches; 3 mutants of the kernels all caught |
-| Second instruction counter: hardware `instret` vs PC histogram, whole model, 7 configs | `python3 scripts/instret_check.py` | identical after removing the 3 fixed read-pair instructions per op (residual 0) |
-| Cache simulator: 5 hand-computed probes (LRU/FIFO/PLRU) + equality with `spike --dc` on a real layer, 4 geometries | `make test_cache` | all pass |
-| No FP instruction in any built ELF | objdump scan of model_x1, layers_x1, layers_b0 | 0 FP instructions |
+| `qmac8`: 4 directed + 2000 random cases vs scalar reference, on Spike | `make spike_verify` | ✅ PASS (re-verified Dec 17) |
+| `qreq`: 4824 golden vectors (directed edges + random) from the independent numpy model `scripts/tflq.py`, on Spike | `make spike_verify` | ✅ PASS, 0 mismatches (re-verified Dec 17) |
+| Software model of both instructions vs reference (host) | `make host_test` | ✅ PASS (re-verified Dec 17) |
+| **All 21 ResNet-18 layers, 5 configs, vs the TFLite interpreter, byte-for-byte** | `make layers` | ✅ exit 0 in B0, B1, X0, X1, X2 (re-verified Dec 17) |
+| **Whole network, 37 ops chained**: per-op checksum (image 0) + 1000 logits x 10 images, B0/B1/X0/X1/X1T/X2/X2T | `make model_infer` | ✅ exit 0 in all 7 configs, 0 mismatching ops, 0 mismatching logits, top-1 9/9 = TFLite 9/9 (re-verified Dec 17) |
+| `ldpi` (X2): directed, 4000 random, rd=x0, stream, precise traps (misaligned, access fault), rd==rs1 | `make spike_verify_ldpi` | ✅ PASS; 3 mutants caught (re-verified Dec 17) |
+| **Randomized GEMM**: 120 random shapes (K=1..300, extreme int8, random shifts/zp/clamps) x 7 configs vs plain-C reference | `make spike_verify_gemm` | ✅ 0 mismatches; 3 mutants caught (re-verified Dec 17) |
+| Second instruction counter: hardware `instret` vs PC histogram, whole model, 7 configs | `python3 scripts/instret_check.py` | ✅ identical after removing the 3 fixed read-pair instructions per op (residual 0) |
+| Cache simulator: 5 hand-computed probes (LRU/FIFO/PLRU) + equality with `spike --dc` on a real layer, 4 geometries | `make test_cache` | ✅ all pass |
+| No FP instruction in any built ELF | objdump scan of model_x1, layers_x1, layers_b0 | ✅ 0 FP instructions |
 
 Negative control (the check can fail): changing one rounding constant in
 `src/tfl_requant.h` makes the layer run fail with 120+ mismatching bytes

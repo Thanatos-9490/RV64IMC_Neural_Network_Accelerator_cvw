@@ -1,0 +1,45 @@
+# Synopsys RTL Architect Setup File
+# For CVW RV64IMC Quantized NN Acceleration Project
+
+# Set multicore processing
+if {[info exists ::env(MAXCORES)]} {
+    set_host_options -max_cores $::env(MAXCORES)
+} else {
+    set_host_options -max_cores 4
+}
+
+# Search paths
+set search_path [list . $::env(SAED32)/lib/stdcell_rvt/db_nldm]
+
+# Target library
+set target_library [list saed32rvt_tt1p05v25c.db]
+
+# Link library
+set link_library [list * saed32rvt_tt1p05v25c.db dw_foundation.sldb]
+
+# Optional: Add SRAM libraries if USESRAM=1
+if {[info exists ::env(USESRAM)] && $::env(USESRAM) == 1} {
+    if {[file exists $::env(SAED32)/lib/sram/db_nldm]} {
+        set sram_path $::env(SAED32)/lib/sram/db_nldm
+        if {[file exists $sram_path/SRAM1RW64x8.db]} {
+            lappend target_library $sram_path/SRAM1RW64x8.db
+            lappend link_library $sram_path/SRAM1RW64x8.db
+        }
+        if {[file exists $sram_path/SRAM2RW64x4.db]} {
+            lappend target_library $sram_path/SRAM2RW64x4.db
+            lappend link_library $sram_path/SRAM2RW64x4.db
+        }
+        if {[file exists $sram_path/SRAM2RW128x32.db]} {
+            lappend target_library $sram_path/SRAM2RW128x32.db
+            lappend link_library $sram_path/SRAM2RW128x32.db
+        }
+    }
+}
+
+# Suppress messages
+suppress_message {UID-401}
+suppress_message {VER-130}
+suppress_message {VER-281}
+suppress_message {VER-173}
+suppress_message {VER-274}
+suppress_message {VER-209}

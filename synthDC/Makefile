@@ -23,6 +23,7 @@ export AUTOUNGROUP ?= 1
 export DRIVE ?= FLOP
 export USESRAM ?= 0
 export WIDTH ?= 32
+export RTLARCH_MODE ?= full
 
 LYNN = 0
 
@@ -86,11 +87,24 @@ mkdirecs:
 synth: mkdirecs configs rundc # clean
 
 rundc:
-ifeq ($(TECH), tsmc28psyn)
+ifneq ($(filter $(TECH),tsmc28psyn saed32psyn),)
 	dc_shell-xg-t -64bit -topographical_mode -f scripts/$(NAME).tcl | tee $(OUTPUTDIR)/$(NAME).out
 else
 	dc_shell-xg-t -64bit -f scripts/$(NAME).tcl | tee $(OUTPUTDIR)/$(NAME).out
 endif
+
+rtlarch: mkdirecs configs runrtlarch
+
+stdcellndm:
+	@mkdir -p lib/ndm
+	icc2_lm_shell -f scripts/build_saed32_stdcell_ndm.tcl | tee lib/ndm/build_saed32_stdcell_ndm.out
+
+sramndm:
+	@mkdir -p lib/ndm
+	icc2_lm_shell -f scripts/build_saed32_sram_ndm.tcl | tee lib/ndm/build_saed32_sram_ndm.out
+
+runrtlarch:
+	rtl_shell -64bit -f scripts/$(NAME)_rtlarch.tcl | tee $(OUTPUTDIR)/$(NAME).rtlarch.out
 
 
 clean:

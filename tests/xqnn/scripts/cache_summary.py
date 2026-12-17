@@ -142,9 +142,9 @@ def main():
         for run in runs:
             ms = {CFGS[n][3]: stats(run, n)['miss'] for n in CFGS if CFGS[n][:3] == g}
             best, worst = min(ms.values()), max(ms.values())
-            rows.append(("%dK %dw %dB" % (g[0] // KB, g[1], g[2]), NAME[run],
+            rows.append((f"{g[0] // KB}K {g[1]}w {g[2]}B", NAME[run],
                          min(ms, key=ms.get), max(ms, key=ms.get),
-                         "%.1f%%" % (100.0 * (worst - best) / best)))
+                         f"{100.0 * (worst - best) / best:.1f}%"))
     o.extend(table(rows, ("geometry", "workload", "best", "worst", "spread")))
     w("")
 
@@ -160,7 +160,7 @@ def main():
                 row = [META["op_names"][k], kind]
                 for r in [r for r in ('x1', 'x1t') if r in RUNS]:
                     s = stats(r, name, {k})
-                    row.append("%.2f%% (%d)" % (s["rate"], s["miss"]))
+                    row.append(f"{s['rate']:.2f}% ({s['miss']})")
                 rows.append(row)
         o.extend(table(rows, ("op", "kind") + tuple(NAME[r] + " miss rate (misses)"
                                                     for r in ('x1', 'x1t') if r in RUNS)))
@@ -203,12 +203,12 @@ def figures(runs):
     wd = 0.2
     for j, pol in enumerate(pols):
         for i, r in enumerate([r for r in ('x1', 'x1t') if r in RUNS]):
-            y = [stats(r, "%dK-4w-64B-%s" % (s, pol))["miss"] / stats(r, "%dK-4w-64B-plru" % s)["miss"]
+            y = [stats(r, f"{s}K-4w-64B-{pol}")["miss"] / stats(r, f"{s}K-4w-64B-plru")["miss"]
                  for s in sizes]
             ax.bar([k + (j - 1.5) * wd + i * 4.6 for k in range(4)], y, wd,
                    color=plt.cm.tab10(j), label=pol if i == 0 else None)
     ax.set_xticks([k + i * 4.6 for i in range(2) for k in range(4)])
-    ax.set_xticklabels(["%dK" % s for s in sizes] * 2, fontsize=8)
+    ax.set_xticklabels([f"{s}K" for s in sizes] * 2, fontsize=8)
     ax.axhline(1, color="k", lw=.6)
     ax.set_ylabel("misses / PLRU misses")
     ax.set_title("replacement policy (4-way, 64 B): X1 | X1T", fontsize=10)

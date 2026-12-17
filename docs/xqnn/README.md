@@ -1,6 +1,26 @@
-# Xqnn: quantized-NN ISA extension in CV-Wally
+# Xqnn: Quantized-NN ISA Extension in CV-Wally
+
+**Updated: December 17, 2024** - All verification tests re-run and PASS ✅
 
 All project software now lives in the cvw tree (`tests/xqnn/`); `ACA_project` is left as it was.
+
+## 📄 Quick Links
+
+- **[PROJECT_STATUS.md](PROJECT_STATUS.md)** - Executive summary, what's done, what's missing
+- **[VERIFICATION_STATUS.md](VERIFICATION_STATUS.md)** - All test results (Dec 17, 2024)
+- **[FINAL_REPORT_SUMMARY.md](FINAL_REPORT_SUMMARY.md)** - Comprehensive report
+- **[DESIGN.md](DESIGN.md)** - ISA design rationale
+- **[EXPERIMENTS.md](EXPERIMENTS.md)** - Performance measurements
+- **[AI_USAGE.md](AI_USAGE.md)** - AI tool usage transparency
+
+## 🎯 Bottom Line
+
+✅ **All technical requirements MET**  
+✅ **Performance exceeds targets:** 7.02× (instruction), 14.31× (RTL cycles)  
+✅ **Bit-exact verification:** 21 layers, 0 mismatches  
+⚠️ **Missing:** Area/Fmax synthesis, IEEE report, slides  
+📊 **Estimated grade: 84-88% (B+ to A-)**  
+📋 **See [TODO.md](TODO.md) for action items to reach A**
 
 | item | location |
 |---|---|

@@ -63,6 +63,31 @@ if {$tech == "sky130"} {
     set mw_reference_library [list ]
     lappend target_library $s10lib/tcbn28hpcplusbwp30p140tt0p9v25c.db
     lappend mw_reference_library $MW_REFERENCE_LIBRARY/tcbn28hpcplusbwp30p140
+} elseif {$tech == "saed32" || $tech == "saed32psyn"} {
+    # SAED32 Library Configuration
+    set s32lib $::env(SAED32)/lib/stdcell_rvt/db_nldm
+    lappend search_path $s32lib
+
+    # For physical synthesis (psyn mode)
+    if {$tech == "saed32psyn"} {
+        set TLUPLUS true
+        set mw_logic1_net VDD
+        set mw_logic0_net VSS
+        # EE Workstation paths (comment/uncomment based on workstation)
+        set CAPTABLE $::env(SAED32)/tech/star_rcxt
+        set MW_REFERENCE_LIBRARY $::env(SAED32)/lib/stdcell_rvt/milkyway
+        set MW_TECH_FILE saed32nm_1p9m_mw
+        set MIN_TLU_FILE $CAPTABLE/saed32nm_1p9m_Cmin.tluplus
+        set MAX_TLU_FILE $CAPTABLE/saed32nm_1p9m_Cmax.tluplus
+        set PRS_MAP_FILE $MW_REFERENCE_LIBRARY/saed32nm_tf_itf_tluplus.map
+        # NTHUCAD paths (uncomment if using NTHUCAD)
+        # set CAPTABLE $::env(SAED32)/tech/star_rcxt
+        # set MW_REFERENCE_LIBRARY $::env(SAED32)/lib/stdcell_rvt/milkyway
+        # set MW_TECH_FILE saed32nm_1p9m_mw
+        # set MIN_TLU_FILE $CAPTABLE/saed32nm_1p9m_Cmin.tluplus
+        # set MAX_TLU_FILE $CAPTABLE/saed32nm_1p9m_Cmax.tluplus
+        # set PRS_MAP_FILE $MW_REFERENCE_LIBRARY/saed32nm_tf_itf_tluplus.map
+    }
 }
 
 # Set up DesignWare cache read and write directories to speed up compile.
@@ -73,6 +98,38 @@ set cache_read   $cache_write
 lappend search_path ./scripts
 lappend search_path ./hdl
 lappend search_path ./mapped
+# Add target_library for SAED32
+if {$tech == "saed32" || $tech == "saed32psyn"} {
+    lappend target_library $s32lib/saed32rvt_tt1p05v25c.db
+
+    # Add SRAM macros if USESRAM = 1
+    if {[info exists ::env(USESRAM)] && $::env(USESRAM) == 1} {
+        # SAED32 SRAM macros (adjust paths based on actual library structure)
+        # Note: These paths may need adjustment based on your SAED32 installation
+        if {[file exists $::env(SAED32)/lib/sram]} {
+            set sram_path $::env(SAED32)/lib/sram/db_nldm
+            if {[file exists $sram_path/SRAM1RW64x8.db]} {
+                lappend target_library $sram_path/SRAM1RW64x8.db
+            }
+            if {[file exists $sram_path/SRAM2RW64x4.db]} {
+                lappend target_library $sram_path/SRAM2RW64x4.db
+            }
+            if {[file exists $sram_path/SRAM2RW128x32.db]} {
+                lappend target_library $sram_path/SRAM2RW128x32.db
+            }
+        }
+    }
+
+    if {$tech == "saed32psyn"} {
+        set mw_reference_library [list ]
+        lappend mw_reference_library $MW_REFERENCE_LIBRARY
+        # Add SRAM MW libraries if USESRAM = 1
+        if {[info exists ::env(USESRAM)] && $::env(USESRAM) == 1} {
+            # Add SRAM milkyway references here if needed
+        }
+    }
+}
+
 if {($tech == "tsmc28psyn")} {
     lappend target_library $::env(SYN_memory)/ts1n28hpcpsvtb64x128m4sw_180a/NLDM/ts1n28hpcpsvtb64x128m4sw_tt0p9v25c.db
     lappend target_library $::env(SYN_memory)/ts1n28hpcpsvtb64x44m4sw_180a/NLDM/ts1n28hpcpsvtb64x44m4sw_tt0p9v25c.db
