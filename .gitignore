@@ -186,7 +186,7 @@ external
 config/deriv
 sim/slack-notifier/slack-webhook-url.txt
 sim/*/testlists/
-fordoc/
 
 # Helper documents for report writing (not part of submission)
 fordoc/
+tests/xqnn/vcs_files/
