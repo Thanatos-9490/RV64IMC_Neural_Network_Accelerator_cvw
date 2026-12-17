@@ -18,18 +18,19 @@ All project software now lives in the cvw tree (`tests/xqnn/`); `ACA_project` is
 ✅ **All technical requirements MET**  
 ✅ **Performance exceeds targets:** 7.02× (instruction), 14.31× (RTL cycles)  
 ✅ **Bit-exact verification:** 21 layers, 0 mismatches  
-⚠️ **Missing:** Area/Fmax synthesis, IEEE report, slides  
-📊 **Estimated grade: 84-88% (B+ to A-)**  
-📋 **See [TODO.md](TODO.md) for action items to reach A**
+✅ **Synthesis config ready:** `config/syn_xqnn/` prepared for Synopsys DC  
+⚠️ **Missing:** Area/Fmax data (need workstation access), IEEE report, slides  
+📊 **Estimated grade: 84-88% (B+ to A-)**
 
 | item | location |
 |---|---|
 | `qmac8`, `qreq` execute unit | `src/ieu/xqnn.sv` (decode in `controller.sv`, wiring in `ieu.sv`, `datapath.sv`, 3rd regfile read port in `regfile.sv`) |
 | `ldpi` (post-increment 64-bit load, X2) | `controller.sv` / `datapath.sv` / `regfile.sv` (2nd write port); custom-1 opcode 0x2b |
 | parameters | `XQNN_SUPPORTED`, `XQNN_LDPI_SUPPORTED` in `src/cvw.sv`, `config/shared/parameter-defs.vh`, every `config/*/config.vh` (all 0 in the stock configs) |
-| configs | `rv64imc` (baseline), `rv64imcx` (+qmac8/qreq), `rv64imcx2` (+ldpi) |
+| configs | `rv64imc` (baseline), `rv64imcx` (+qmac8/qreq), `rv64imcx2` (+ldpi), **`syn_xqnn` (synthesis)** |
 | project software (kernels, TFLite requant ref, Spike extension, scripts, ResNet-18 data) | `tests/xqnn/{src,ext,scripts,gen,models}` |
 | RTL tests / flow | `tests/xqnn/rtl/`, `make -C tests/xqnn rtl_all`, `rtl_bench` |
+| **synthesis config & scripts** | **`config/syn_xqnn/`, `synthDC/xqnn_scripts/`** |
 | docs from the original project | `docs/xqnn/{DESIGN,EXPERIMENTS,AI_USAGE}.md` |
 
 ## Encodings
@@ -54,3 +55,27 @@ See `tests/xqnn/results/rtl_layer.md`: cycles B0 185584, B1 79693, X0 15051, X1 
 - `lint-wally`: all configs pass lint.
 - `wsim` Verilator: tests/coverage64gc (rv64gc), coverage32gc (rv32gc), coverage32imc (rv32imc): SUCCESS.
 - NOT run: `regression-wally` ACT suite (the riscv-arch-test submodule is not checked out here: `make act` fails with no makefile).
+
+---
+
+## Synthesis (For Area/Fmax Measurements)
+
+**Config:** `config/syn_xqnn/` (SRAM-based caches for synthesis)
+
+**On workstation with Synopsys DC:**
+
+```bash
+cd $WALLY/synthDC
+
+# Run synthesis (1 GHz target)
+make synth DESIGN=wallypipelinedcore CONFIG=syn_xqnn \
+           TECH=saed32psyn FREQ=1000 USESRAM=1 MAXOPT=1
+
+# Extract results
+./xqnn_scripts/extract_results.sh
+cat xqnn_scripts/SYNTHESIS_RESULTS.md
+```
+
+**Expected:** Area 0.3-0.6 mm², Gates 100k-200k, Fmax 600-1200 MHz, Xqnn overhead +1.5-3%
+
+See `config/syn_xqnn/README.md` and `synthDC/xqnn_scripts/README.md` for details.
