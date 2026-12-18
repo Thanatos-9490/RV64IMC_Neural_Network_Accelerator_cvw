@@ -1,0 +1,57 @@
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -nets
+        -max_paths 1
+        -transition_time
+        -capacitance
+Design : wallypipelinedcore__743949
+Version: X-2025.06
+Date   : Fri Dec 18 18:02:17 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: tt1p05v25c   Library: saed32rvt_tt1p05v25c
+Wire Load Model Mode: enclosed
+
+  Startpoint: ieu/dp/regf/rf_reg[27][63]
+              (falling edge-triggered flip-flop clocked by clk)
+  Endpoint: ieu/dp/regf/rf_reg[27][63]
+            (falling edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  wallypipelinedcore__743949
+                     4000000               saed32rvt_tt1p05v25c
+  regfile_64_0_0     35000                 saed32rvt_tt1p05v25c
+
+  Point                                       Fanout       Cap     Trans      Incr       Path
+  ----------------------------------------------------------------------------------------------
+  clock clk (fall edge)                                                   0.500000   0.500000
+  clock network delay (ideal)                                             0.000000   0.500000
+  ieu/dp/regf/rf_reg[27][63]/CLK (DFFNX1_RVT)                   0.000000  0.000000 # 0.500000 f
+  ieu/dp/regf/rf_reg[27][63]/Q (DFFNX1_RVT)                     0.022251  0.078137   0.578137 f
+  ieu/dp/regf/rf[27][63] (net)                  3     1.687641            0.000000   0.578137 f
+  ieu/dp/regf/U3538/Y (AO22X1_RVT)                              0.023934  0.053299   0.631436 f
+  ieu/dp/regf/n5786 (net)                       1     0.559915            0.000000   0.631436 f
+  ieu/dp/regf/rf_reg[27][63]/D (DFFNX1_RVT)                     0.023934  0.011248   0.642684 f
+  data arrival time                                                                  0.642684
+
+  clock clk (fall edge)                                                   1.500000   1.500000
+  clock network delay (ideal)                                             0.000000   1.500000
+  ieu/dp/regf/rf_reg[27][63]/CLK (DFFNX1_RVT)                             0.000000   1.500000 f
+  library setup time                                                      -0.034560  1.465440
+  data required time                                                                 1.465440
+  ----------------------------------------------------------------------------------------------
+  data required time                                                                 1.465440
+  data arrival time                                                                  -0.642684
+  ----------------------------------------------------------------------------------------------
+  slack (MET)                                                                        0.822756
+
+
+1

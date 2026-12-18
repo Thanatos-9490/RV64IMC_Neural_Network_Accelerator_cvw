@@ -297,6 +297,7 @@ void run_layer(const layer_t *L, int cfg, int8_t *out)
     case CFG_X2:  gemm_x2(L, out); break;
     case CFG_X2T: gemm_x2t(L, out); break;
     case CFG_X3:  gemm_x3(L, out); break;
+    case CFG_X4:  gemm_x1(L, out); break;  /* X4: same X1 kernel, hw loop eliminates branch */
     default:     gemm_x1(L, out); break;
     }
 }

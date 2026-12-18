@@ -1,0 +1,73 @@
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -nets
+        -max_paths 1
+        -transition_time
+        -capacitance
+Design : wallypipelinedcore__743949
+Version: X-2025.06
+Date   : Fri Dec 18 18:02:18 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: tt1p05v25c   Library: saed32rvt_tt1p05v25c
+Wire Load Model Mode: enclosed
+
+  Startpoint: ieu/c/controlregW/q_reg[2]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: ieu/dp/regf/rf_reg[31][28]
+            (falling edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  wallypipelinedcore__743949
+                     4000000               saed32rvt_tt1p05v25c
+  regfile_64_0_0     35000                 saed32rvt_tt1p05v25c
+
+  Point                                       Fanout       Cap     Trans      Incr       Path
+  ----------------------------------------------------------------------------------------------
+  clock clk (rise edge)                                                   0.000000   0.000000
+  clock network delay (ideal)                                             0.000000   0.000000
+  ieu/c/controlregW/q_reg[2]/CLK (DFFX2_RVT)                    0.000000  0.000000 # 0.000000 r
+  ieu/c/controlregW/q_reg[2]/QN (DFFX2_RVT)                     0.029894  0.074034   0.074034 r
+  n27511 (net)                                  3     1.916183            0.000000   0.074034 r
+  U5353/Y (OR2X2_RVT)                                           0.019325  0.328548   0.402583 r
+  n4507 (net)                                   4     2.334371            0.000000   0.402583 r
+  U5461/Y (NBUFFX2_RVT)                                         0.022905  0.340230   0.742813 r
+  n4637 (net)                                   7     4.921565            0.000000   0.742813 r
+  U5231/Y (NBUFFX2_RVT)                                         0.021787  0.485537   1.228350 r
+  n4512 (net)                                   6     4.326804            0.000000   1.228350 r
+  U1991/Y (OR2X1_RVT)                                           0.015028  0.519335   1.747685 r
+  n4514 (net)                                   1     0.620342            0.000000   1.747685 r
+  U5469/Y (AND2X1_RVT)                                          0.020197  0.233754   1.981439 r
+  n5717 (net)                                   3     2.021755            0.000000   1.981439 r
+  U5470/Y (INVX1_RVT)                                           0.030474  0.391768   2.373206 f
+  n27959 (net)                                  7     4.024649            0.000000   2.373206 f
+  ieu/dp/regf/wd3[28] (regfile_64_0_0)                                    0.000000   2.373206 f
+  ieu/dp/regf/wd3[28] (net)                           4.024649            0.000000   2.373206 f
+  ieu/dp/regf/U5333/Y (NBUFFX2_RVT)                             0.029842  0.491801   2.865007 f
+  ieu/dp/regf/n3546 (net)                      13     7.460058            0.000000   2.865007 f
+  ieu/dp/regf/U3240/Y (AO22X1_RVT)                              0.015062  0.064530   2.929537 f
+  ieu/dp/regf/n6007 (net)                       1     0.559915            0.000000   2.929537 f
+  ieu/dp/regf/rf_reg[31][28]/D (DFFNX1_RVT)                     0.015062  0.011248   2.940785 f
+  data arrival time                                                                  2.940785
+
+  clock clk (fall edge)                                                   0.500000   0.500000
+  clock network delay (ideal)                                             0.000000   0.500000
+  ieu/dp/regf/rf_reg[31][28]/CLK (DFFNX1_RVT)                             0.000000   0.500000 f
+  library setup time                                                      -0.030477  0.469523
+  data required time                                                                 0.469523
+  ----------------------------------------------------------------------------------------------
+  data required time                                                                 0.469523
+  data arrival time                                                                  -2.940785
+  ----------------------------------------------------------------------------------------------
+  slack (VIOLATED)                                                                   -2.471262
+
+
+1

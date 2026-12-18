@@ -86,6 +86,8 @@ module datapath import cvw::*; #(parameter cvw_t P) (
   logic [P.XLEN-1:0] IFResultW;                      // Result from either IEU or single-cycle FPU op writing an integer register
   logic [P.XLEN-1:0] IFCvtResultW;                   // Result from IEU, single-cycle FPU op, or 2-cycle FCVT float to int
   logic [P.XLEN-1:0] MulDivResultW;                  // Multiply always comes from MDU.  Divide could come from MDU or FPU (when using fdivsqrt for integer division)
+  logic [P.XLEN-1:0] PtrW;  // Pointer writeback for Xqnn ldpi (wd5 of regfile)
+  logic [P.XLEN-1:0] PtrE, PtrM;  // Pointer pipeline stages for Xqnn ldpi
 
   // Decode stage
   regfile #(P.XLEN, P.E_SUPPORTED, P.LATCH_BASED_REGISTERFILE) regf(clk, reset, RegWriteW, Rs1D, Rs2D, RdW, InstrD[11:7], ResultW, R1D, R2D, R3D, PtrWriteW & P.XQNN_LDPI_SUPPORTED, PtrRdW, PtrW);
@@ -103,7 +105,6 @@ module datapath import cvw::*; #(parameter cvw_t P) (
   mux2  #(P.XLEN)  srcbmux(ForwardedSrcBE, ImmExtE, ALUSrcBE, SrcBEPre);
   // ldpi: the load address is rs1 itself (offset 0); rs1 + imm is the updated base, carried to W
   assign SrcBE = (P.XQNN_LDPI_SUPPORTED & XldpiE) ? '0 : SrcBEPre;
-  logic [P.XLEN-1:0] PtrE, PtrM, PtrW;
   assign PtrE = ForwardedSrcAE + ImmExtE;
   flopenrc #(P.XLEN) PtrMReg(clk, reset, FlushM, ~StallM, PtrE, PtrM);
   flopenrc #(P.XLEN) PtrWReg(clk, reset, FlushW, ~StallW, PtrM, PtrW);

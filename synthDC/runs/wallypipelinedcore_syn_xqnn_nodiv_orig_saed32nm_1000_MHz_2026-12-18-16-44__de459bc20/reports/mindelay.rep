@@ -1,0 +1,56 @@
+ 
+****************************************
+Report : timing
+        -path full
+        -delay min
+        -nets
+        -max_paths 1
+        -transition_time
+        -capacitance
+Design : wallypipelinedcore__547949
+Version: X-2025.06
+Date   : Fri Dec 18 16:53:01 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: tt1p05v25c   Library: saed32rvt_tt1p05v25c
+Wire Load Model Mode: enclosed
+
+  Startpoint: ifu/pcreg/q_reg[31]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: ifu/bus.icache.icache/CacheWays[0]/CacheTagMem/genblk1.sram1B/sram_byte[2].sramIP
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: min
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  wallypipelinedcore__547949
+                     4000000               saed32rvt_tt1p05v25c
+
+  Point                                       Fanout       Cap     Trans      Incr       Path
+  ----------------------------------------------------------------------------------------------
+  clock clk (rise edge)                                                   0.000000   0.000000
+  clock network delay (ideal)                                             0.000000   0.000000
+  ifu/pcreg/q_reg[31]/CLK (DFFX1_RVT)                           0.000000  0.000000 # 0.000000 r
+  ifu/pcreg/q_reg[31]/Q (DFFX1_RVT)                             0.015784  0.081276   0.081276 f
+  ifu/PCF[31] (net)                             5     0.387483            0.000000   0.081276 f
+  ifu/bus.icache.icache/CacheWays[0]/CacheTagMem/genblk1.sram1B/sram_byte[2].sramIP/I[3] (SRAM1RW64x8)
+                                                                0.015784  0.005709   0.086984 f
+  data arrival time                                                                  0.086984
+
+  clock clk (rise edge)                                                   0.000000   0.000000
+  clock network delay (ideal)                                             0.000000   0.000000
+  ifu/bus.icache.icache/CacheWays[0]/CacheTagMem/genblk1.sram1B/sram_byte[2].sramIP/CE (SRAM1RW64x8)
+                                                                          0.000000   0.000000 r
+  library hold time                                                       0.078573   0.078573
+  data required time                                                                 0.078573
+  ----------------------------------------------------------------------------------------------
+  data required time                                                                 0.078573
+  data arrival time                                                                  -0.086984
+  ----------------------------------------------------------------------------------------------
+  slack (MET)                                                                        0.008411
+
+
+1

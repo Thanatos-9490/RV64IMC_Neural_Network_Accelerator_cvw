@@ -36,7 +36,15 @@ module csrm import cvw::*; #(parameter cvw_t P) (
   /* verilator lint_on UNDRIVEN */
   output logic                     WriteMSTATUSM, WriteMSTATUSHM,
   output logic                     IllegalCSRMAccessM, IllegalCSRMWriteReadonlyM,
-  output logic [63:0]              MENVCFG_REGW
+  output logic [63:0]              MENVCFG_REGW,
+  // Xqnn Hardware Loop CSR write strobes (routed to IFU/hwloop.sv)
+  output logic                     WriteLP_COUNTM,  // csrw lp_count detected
+  output logic                     WriteLP_STARTM,  // csrw lp_start detected
+  output logic                     WriteLP_ENDM,    // csrw lp_end   detected
+  // Hardware loop CSR read values (from IFU/hwloop.sv, for csrr)
+  input  logic [P.XLEN-1:0]        LP_COUNT_REGW,
+  input  logic [P.XLEN-1:0]        LP_START_REGW,
+  input  logic [P.XLEN-1:0]        LP_END_REGW
 );
 
   logic [P.PA_BITS-3:0]            PMPADDR_ARRAY_PREGRAIN_REGW[P.PMP_ENTRIES-1:0];
@@ -83,6 +91,10 @@ module csrm import cvw::*; #(parameter cvw_t P) (
   localparam DPC           = 12'h7B1;
   localparam DSCRATCH0     = 12'h7B2;
   localparam DSCRATCH1     = 12'h7B3;
+  // Xqnn Hardware Loop CSRs (custom M-mode read/write, 0xBC0-0xBC2)
+  localparam LP_COUNT      = 12'hBC0; // loop iteration count
+  localparam LP_START      = 12'hBC1; // loop start PC
+  localparam LP_END        = 12'hBC2; // loop end PC
   /* verilator lint_on UNUSEDPARAM */
   // Constants
   // Delegable exceptions: causes 0-9, 12, 13, 15.  Cause 11 (ecall from M-mode) cannot be delegated and 10, 14 are reserved.
@@ -267,8 +279,27 @@ module csrm import cvw::*; #(parameter cvw_t P) (
       MENVCFGH:      if (P.U_SUPPORTED & P.XLEN == 32) CSRMReadValM = MENVCFGH_REGW;
                      else IllegalCSRMAccessM = 1'b1;
       MCOUNTINHIBIT: CSRMReadValM = {{(P.XLEN-32){1'b0}}, MCOUNTINHIBIT_REGW};
+      // Xqnn Hardware Loop CSRs (only accessible when XQNN_HWLOOP_SUPPORTED=1)
+      LP_COUNT: if (P.XQNN_HWLOOP_SUPPORTED) CSRMReadValM = LP_COUNT_REGW;
+                else IllegalCSRMAccessM = 1'b1;
+      LP_START: if (P.XQNN_HWLOOP_SUPPORTED) CSRMReadValM = LP_START_REGW;
+                else IllegalCSRMAccessM = 1'b1;
+      LP_END:   if (P.XQNN_HWLOOP_SUPPORTED) CSRMReadValM = LP_END_REGW;
+                else IllegalCSRMAccessM = 1'b1;
       default:       IllegalCSRMAccessM = 1'b1;
     endcase
   end
   // verilator lint_on WIDTH
+
+  // Xqnn Hardware Loop CSR write strobe generation
+  if (P.XQNN_HWLOOP_SUPPORTED) begin : hwloopcsr
+    assign WriteLP_COUNTM = CSRMWriteM & (CSRAdrM == LP_COUNT);
+    assign WriteLP_STARTM = CSRMWriteM & (CSRAdrM == LP_START);
+    assign WriteLP_ENDM   = CSRMWriteM & (CSRAdrM == LP_END);
+  end else begin : nohwloopcsr
+    assign WriteLP_COUNTM = 1'b0;
+    assign WriteLP_STARTM = 1'b0;
+    assign WriteLP_ENDM   = 1'b0;
+  end
+
 endmodule

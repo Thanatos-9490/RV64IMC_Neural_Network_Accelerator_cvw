@@ -30,6 +30,8 @@ localparam logic ZICSR_SUPPORTED    = 1; // CSR Instructions
 localparam logic ZICCLSM_SUPPORTED  = 0; // Misaligned loads/stores
 localparam logic ZICOND_SUPPORTED   = 0; // Integer conditional operations
 localparam logic XQNN_SUPPORTED     = 1; // Xqnn: custom quantized-NN instructions qmac8, qreq (project extension)
+localparam logic XQNN_HWLOOP_SUPPORTED = 0; // Xqnn hw zero-overhead loop
+localparam logic XQNN_PREFETCH_SUPPORTED = 0; // Xqnn next-line D-cache hardware prefetch
 localparam logic XQNN_LDPI_SUPPORTED = 0; // Xqnn ldpi (post-increment 64-bit load), RV64 only
 
 // Multiplication & division extensions
@@ -101,7 +103,8 @@ localparam logic SVINVAL_SUPPORTED = 0;
 localparam logic SVADU_SUPPORTED   = 0;
 
 // LSU microarchitectural Features
-localparam logic BUS_SUPPORTED = 0;
+// Use AHB bus for synthesis (avoid ROM preload dead-code elimination by DC)
+localparam logic BUS_SUPPORTED = 1;
 // Use SRAM-based caches for synthesis
 localparam logic DCACHE_SUPPORTED = 1;
 localparam logic ICACHE_SUPPORTED = 1;
@@ -140,11 +143,11 @@ localparam WFI_TIMEOUT_BIT = 32'd16;
 // Peripheral Physical Addresses
 // Peripheral memory space extends from BASE to BASE+RANGE
 // Range should be a thermometer code with 0's in the upper bits and 1s in the lower bits
-// Disable DTIM when using caches for synthesis
+// Disable DTIM and IROM when using caches + bus for synthesis
 localparam logic DTIM_SUPPORTED = 0;
 localparam logic [63:0] DTIM_BASE        = 64'h80000000;
 localparam logic [63:0] DTIM_RANGE       = 64'h007FFFFF;
-localparam logic IROM_SUPPORTED = 1;
+localparam logic IROM_SUPPORTED = 0;
 localparam logic [63:0] IROM_BASE        = 64'h80000000;
 localparam logic [63:0] IROM_RANGE       = 64'h007FFFFF;
 localparam logic BOOTROM_SUPPORTED = 0;
@@ -224,7 +227,7 @@ localparam RADIX = 32'd4;
 localparam DIVCOPIES = 32'd4;
 
 // Memory synthesis configuration
-localparam logic USE_SRAM = 0;
+localparam logic USE_SRAM = 1;
 localparam logic LATCH_BASED_REGISTERFILE = 0; // integer register file built from latches for smaller ASIC area, or flops for FPGAs
 
 `include "config-shared.vh"

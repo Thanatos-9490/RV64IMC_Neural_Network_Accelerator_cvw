@@ -22,6 +22,15 @@ module ifu import cvw::*; #(parameter cvw_t P) (
   // Command from CPU
   input  logic                     InvalidateICacheM,                        // Clears all instruction cache valid bits
   input  logic                     CSRWriteFenceM,                           // CSR write or fence instruction, PCNextF = the next valid PC (typically PCE)
+  // Hardware loop CSR write signals (from csrm, only used when XQNN_HWLOOP_SUPPORTED)
+  input  logic                     WriteLP_COUNTM,                           // csrw lp_count
+  input  logic                     WriteLP_STARTM,                           // csrw lp_start
+  input  logic                     WriteLP_ENDM,                             // csrw lp_end
+  input  logic [P.XLEN-1:0]        LP_CSRWriteValM,                         // CSR write value for loop CSRs
+  // Hardware loop CSR read values (exposed to privileged unit for csrr)
+  output logic [P.XLEN-1:0]        LP_COUNT_REGW,                           // lp_count CSR value
+  output logic [P.XLEN-1:0]        LP_START_REGW,                           // lp_start CSR value
+  output logic [P.XLEN-1:0]        LP_END_REGW,                             // lp_end CSR value
   input  logic                     InstrValidD, InstrValidE,
   input  logic                     BranchD, BranchE,
   input  logic                     JumpD, JumpE,
@@ -99,7 +108,11 @@ module ifu import cvw::*; #(parameter cvw_t P) (
   logic [P.XLEN-1:0]           PCNextF;                                  // Next PCF, selected from Branch predictor, Privilege, or PC+2/4
   logic [P.XLEN-1:0]           PC1NextF;                                 // Branch predictor next PCF
   logic [P.XLEN-1:0]           PC2NextF;                                 // Selected PC between branch prediction and next valid PC if CSRWriteFence
+  logic [P.XLEN-1:0]           PC3NextF;                                 // After hwloop redirect mux
   logic [P.XLEN-1:0]           UnalignedPCNextF;                         // The next PCF, but not aligned to 2 bytes.
+  // Hardware loop internal signals
+  logic                        HWLoopRedirectF;                          // hwloop unit requests redirect to loop start
+  logic [P.XLEN-1:0]           PCLinkM;                                  // PC+4 of Memory-stage instruction (for auto lp_start capture)
   logic                        InstrMisalignedFaultE;                    // Branch/jump target not aligned to 4 bytes if no compressed allowed (2 bytes if allowed)
   logic [P.XLEN-1:0]           PCPlus2or4F;                              // PCF + 2 (CompressedF) or PCF + 4 (Non-compressed)
   logic [P.XLEN-1:0]           PCSpillNextF;                             // Next PCF after possible + 2 to handle spill
@@ -359,7 +372,36 @@ module ifu import cvw::*; #(parameter cvw_t P) (
     mux2 #(P.XLEN) pcmux2(.d0(PC1NextF), .d1(NextValidPCE), .s(CSRWriteFenceM), .y(PC2NextF));
   else assign PC2NextF = PC1NextF;
 
-  mux3 #(P.XLEN) pcmux3(PC2NextF, EPCM, TrapVectorM, {TrapM, RetM}, UnalignedPCNextF);
+  // Hardware loop redirect: highest priority after trap/return but before reset
+  // When lp_count > 0 and PCF == lp_end → redirect to lp_start
+  if (P.XQNN_HWLOOP_SUPPORTED) begin : hwloopgen
+    // PCLinkM = PCM + 4: the instruction after csrw lp_count becomes lp_start
+    // PCM is already tracked by IFU pipeline registers; compute PC+4 of Memory stage.
+    logic [P.XLEN-1:0] PCMplus4;
+    assign PCMplus4  = PCM + P.XLEN'(4);  // PC of Mem stage + 4
+    assign PCLinkM   = PCMplus4;
+
+    hwloop #(P) hwloop_unit (
+      .clk, .reset,
+      .WriteLP_COUNTM, .WriteLP_STARTM, .WriteLP_ENDM,
+      .CSRWriteValM(LP_CSRWriteValM),
+      .PCLinkM(PCLinkM),
+      .PCF,
+      .StallF,
+      .FlushD,
+      .HWLoopRedirectF,
+      .LP_START_REGW, .LP_END_REGW, .LP_COUNT_REGW
+    );
+    // Insert loop redirect mux: TrapM/RetM override loop, loop overrides normal flow
+    mux2 #(P.XLEN) pclooplmux(PC2NextF, LP_START_REGW, HWLoopRedirectF & ~TrapM & ~RetM, PC3NextF);
+  end else begin : nohwloopgen
+    assign PCLinkM         = '0;
+    assign PC3NextF        = PC2NextF;
+    assign HWLoopRedirectF = 1'b0;
+    assign {LP_COUNT_REGW, LP_START_REGW, LP_END_REGW} = '0;
+  end
+
+  mux3 #(P.XLEN) pcmux3(PC3NextF, EPCM, TrapVectorM, {TrapM, RetM}, UnalignedPCNextF);
   mux2 #(P.XLEN) pcresetmux({UnalignedPCNextF[P.XLEN-1:1], 1'b0}, P.RESET_VECTOR[P.XLEN-1:0], reset, PCNextF);
   flopen #(P.XLEN) pcreg(clk, ~StallF | reset, PCNextF, PCF); // exclusion-tag: ifu-pc-enable
 

@@ -30,6 +30,8 @@ localparam logic ZICSR_SUPPORTED    = 1; // CSR Instructions
 localparam logic ZICCLSM_SUPPORTED  = 0; // Misaligned loads/stores
 localparam logic ZICOND_SUPPORTED   = 0; // Integer conditional operations
 localparam logic XQNN_SUPPORTED     = 1; // Xqnn: custom quantized-NN instructions qmac8, qreq (project extension)
+localparam logic XQNN_HWLOOP_SUPPORTED = 0; // Xqnn hw zero-overhead loop
+localparam logic XQNN_PREFETCH_SUPPORTED = 0; // Xqnn next-line D-cache hardware prefetch
 localparam logic XQNN_LDPI_SUPPORTED = 0; // Xqnn ldpi (post-increment 64-bit load), RV64 only
 
 // Multiplication & division extensions
@@ -102,8 +104,8 @@ localparam logic SVADU_SUPPORTED   = 0;
 
 // LSU microarchitectural Features
 localparam logic BUS_SUPPORTED = 0;
-localparam logic DCACHE_SUPPORTED = 0;
-localparam logic ICACHE_SUPPORTED = 0;
+localparam logic DCACHE_SUPPORTED = 1;
+localparam logic ICACHE_SUPPORTED = 1;
 localparam logic VECTORED_INTERRUPTS_SUPPORTED = 1;
 localparam logic BIGENDIAN_SUPPORTED = 0;
 
@@ -139,7 +141,7 @@ localparam WFI_TIMEOUT_BIT = 32'd16;
 // Peripheral Physical Addresses
 // Peripheral memory space extends from BASE to BASE+RANGE
 // Range should be a thermometer code with 0's in the upper bits and 1s in the lower bits
-localparam logic DTIM_SUPPORTED = 1;
+localparam logic DTIM_SUPPORTED = 0;
 localparam logic [63:0] DTIM_BASE        = 64'h80000000;
 localparam logic [63:0] DTIM_RANGE       = 64'h007FFFFF;
 localparam logic IROM_SUPPORTED = 1;

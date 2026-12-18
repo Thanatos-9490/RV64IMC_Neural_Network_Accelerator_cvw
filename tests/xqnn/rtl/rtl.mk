@@ -15,13 +15,17 @@ RTLCFG_1 = rv64imc
 RTLCFG_2 = rv64imcx
 RTLCFG_3 = rv64imcx
 RTLCFG_5 = rv64imcx2
-RTLCFG_7 = rv64imcx
-RTLCFG_8 = rv64imcx
+RTLCFG_7  = rv64imcx      # X3: 2x2 register blocking (no ldpi needed)
+RTLCFG_8  = rv64imcx      # W16: W8A16 qmac16
+RTLCFG_9  = rv64imcx3     # X4: X1 + hardware zero-overhead loop
 CFGNAME_0 = B0
 CFGNAME_1 = B1
 CFGNAME_2 = X0
 CFGNAME_3 = X1
 CFGNAME_5 = X2
+CFGNAME_7 = X3
+CFGNAME_8 = W16
+CFGNAME_9 = X4
 
 $(RB)/%_test.elf: rtl/%_test.c rtl/crt.S src/tfl_requant.h
 	@mkdir -p $(RB)
@@ -50,8 +54,14 @@ rtl_layer: $(RB)/layer_desc.h
 	wsim rv64imc $(RB)/layer_c0_r0.elf $(RB)/layer_c1_r0.elf --sim verilator
 	wsim rv64imcx $(RB)/layer_c2_r0.elf $(RB)/layer_c3_r0.elf $(RB)/layer_c7_r0.elf $(RB)/layer_c8_r0.elf --sim verilator
 	wsim rv64imcx2 $(RB)/layer_c5_r0.elf --sim verilator
+
+rtl_hwloop: $(RB)/layer_desc.h
+	@$(MAKE) -s $(RB)/layer_c9_r0.elf
+	wsim rv64imcx3 $(RB)/layer_c9_r0.elf --sim verilator
+
 # hardware cycle / instret / CPI table -> results/rtl_layer.md
 rtl_bench: $(RB)/layer_desc.h
 	python3 scripts/rtl_bench.py $(WALLY) $(XQ) $(LAYER) $(SLICE_N)
 rtl_all: rtl_sanity rtl_xqnn rtl_ldpi rtl_spike rtl_layer
+.PHONY: rtl_hwloop
 .PHONY: rtl_sanity rtl_xqnn rtl_ldpi rtl_spike rtl_layer rtl_bench rtl_all

@@ -86,13 +86,6 @@ mkdirecs:
 
 synth: mkdirecs configs rundc # clean
 
-rundc:
-ifneq ($(filter $(TECH),tsmc28psyn saed32psyn),)
-	dc_shell-xg-t -64bit -topographical_mode -f scripts/$(NAME).tcl | tee $(OUTPUTDIR)/$(NAME).out
-else
-	dc_shell-xg-t -64bit -f scripts/$(NAME).tcl | tee $(OUTPUTDIR)/$(NAME).out
-endif
-
 rtlarch: mkdirecs configs runrtlarch
 
 stdcellndm:
@@ -106,6 +99,12 @@ sramndm:
 runrtlarch:
 	rtl_shell -64bit -f scripts/$(NAME)_rtlarch.tcl | tee $(OUTPUTDIR)/$(NAME).rtlarch.out
 
+rundc:
+ifneq ($(filter $(TECH),tsmc28psyn saed32psyn),)
+	dc_shell-xg-t -64bit -topographical_mode -f scripts/$(NAME).tcl | tee $(OUTPUTDIR)/$(NAME).out
+else
+	dc_shell-xg-t -64bit -f scripts/$(NAME).tcl | tee $(OUTPUTDIR)/$(NAME).out
+endif
 
 clean:
 	rm -rf $(OUTPUTDIR)/hdl

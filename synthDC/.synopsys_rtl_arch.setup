@@ -36,6 +36,42 @@ if {[info exists ::env(USESRAM)] && $::env(USESRAM) == 1} {
     }
 }
 
+# NDM reference libraries for RTL Architect
+# EE Workstation paths (comment/uncomment based on workstation)
+set TECH_FILE $::env(SAED32)/lib/stdcell_rvt/milkyway/saed32nm_1p9m_mw.tf
+set REFERENCE_LIBRARY [list lib/ndm/saed32_stdcell.ndm]
+
+# Add SRAM NDM if USESRAM=1
+if {[info exists ::env(USESRAM)] && $::env(USESRAM) == 1} {
+    if {[file exists lib/ndm/saed32_sram.ndm]} {
+        lappend REFERENCE_LIBRARY lib/ndm/saed32_sram.ndm
+    }
+}
+
+# NTHUCAD paths (uncomment if using NTHUCAD)
+# set TECH_FILE $::env(SAED32)/lib/stdcell_rvt/milkyway/saed32nm_1p9m_mw.tf
+# set REFERENCE_LIBRARY [list lib/ndm/saed32_stdcell.ndm]
+# (Add SRAM NDM similarly if needed)
+
+# TLU+ parasitic files for physical synthesis
+# EE Workstation paths
+set MAX_TLU_FILE $::env(SAED32)/tech/star_rcxt/saed32nm_1p9m_Cmax.tluplus
+set MIN_TLU_FILE $::env(SAED32)/tech/star_rcxt/saed32nm_1p9m_Cmin.tluplus
+set MAP_FILE $::env(SAED32)/lib/stdcell_rvt/milkyway/saed32nm_tf_itf_tluplus.map
+
+# NTHUCAD paths (uncomment if using NTHUCAD)
+# set MAX_TLU_FILE $::env(SAED32)/tech/star_rcxt/saed32nm_1p9m_Cmax.tluplus
+# set MIN_TLU_FILE $::env(SAED32)/tech/star_rcxt/saed32nm_1p9m_Cmin.tluplus
+# set MAP_FILE $::env(SAED32)/lib/stdcell_rvt/milkyway/saed32nm_tf_itf_tluplus.map
+
+# PVT corner settings (Typical-Typical corner)
+set PROCESS_NUMBER 1.0
+set VOLTAGE 1.05
+set TEMPERATURE 25
+
+# Power analysis control (0=skip power, 1=compute power)
+set RTLARCH_POWER 0
+
 # Suppress messages
 suppress_message {UID-401}
 suppress_message {VER-130}

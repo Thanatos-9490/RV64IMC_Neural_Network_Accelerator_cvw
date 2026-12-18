@@ -1,0 +1,110 @@
+
+
+
+//// Critical paths through entire mdu ////
+
+
+
+Warning: Can't find objects matching 'dut/mdu.mdu/*' in design 'wallypipelinedcore__898949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0
+
+
+
+//// Critical paths through multiply unit ////
+
+
+
+Warning: Can't find objects matching 'dut/mdu.mdu/genblk1.mul/*' in design 'wallypipelinedcore__898949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0
+
+
+
+//// Critical paths through redundant multiplier ////
+
+
+
+Warning: Can't find objects matching 'dut/mdu.mdu/genblk1.mul/bigmul/*' in design 'wallypipelinedcore__898949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0
+
+
+
+//// Critical path through ProdM (mul output) ////
+
+
+
+Warning: Can't find object 'dut/mdu.mdu/genblk1.ProdM' in design 'wallypipelinedcore__898949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0
+
+
+
+//// Critical path through PP0E (mul partial product) ////
+
+
+
+Warning: Can't find object 'dut/mdu.mdu/genblk1.mul/PP0E' in design 'wallypipelinedcore__898949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0
+
+
+
+//// Critical paths through divide unit ////
+
+
+
+Warning: Can't find objects matching 'dut/mdu.mdu/genblk1.div/*' in design 'wallypipelinedcore__898949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0
+
+
+
+//// Critical path through QuotM (div output) ////
+
+
+
+Warning: Can't find object 'dut/mdu.mdu/genblk1.QuotM' in design 'wallypipelinedcore__898949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0
+
+
+
+//// Critical path through RemM (div output) ////
+
+
+
+Warning: Can't find object 'dut/mdu.mdu/genblk1.RemM' in design 'wallypipelinedcore__898949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0
+
+
+
+//// Critical path through div/WNextE ////
+
+
+
+Warning: Can't find object 'dut/mdu.mdu/genblk1.div/WNextE' in design 'wallypipelinedcore__898949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0
+
+
+
+//// Critical path through div/XQNextE ////
+
+
+
+Warning: Can't find object 'dut/mdu.mdu/genblk1.div/XQNextE' in design 'wallypipelinedcore__898949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0
+
+
+
+//// Critical path through div/DAbsBE ////
+
+
+
+Warning: Can't find object 'dut/mdu.mdu/genblk1.div/DAbsBE' in design 'wallypipelinedcore__898949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0

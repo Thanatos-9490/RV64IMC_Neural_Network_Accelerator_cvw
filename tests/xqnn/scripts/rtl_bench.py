@@ -7,7 +7,9 @@ import subprocess
 import sys
 
 wally, xq, layer, sn = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
-cfgs = [(0, "B0", "rv64imc"), (1, "B1", "rv64imc"), (2, "X0", "rv64imcx"), (3, "X1", "rv64imcx"), (5, "X2", "rv64imcx2"), (7, "X3", "rv64imcx"), (8, "W16", "rv64imcx")]
+cfgs = [(0, "B0", "rv64imc"), (1, "B1", "rv64imc"), (2, "X0", "rv64imcx"), (3, "X1", "rv64imcx"),
+        (5, "X2", "rv64imcx2"), (7, "X3", "rv64imcx"), (8, "W16", "rv64imcx"),
+        (9, "X4", "rv64imcx3")]  # X4: X1 + hardware zero-overhead loop
 
 
 def run(cfg, rtl, rep):

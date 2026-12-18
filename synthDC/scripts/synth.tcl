@@ -90,7 +90,11 @@ if { [shell_is_in_topographical_mode] } {
 #
 #set alib_library_analysis_path ./$outputDir
 define_design_lib WORK -path ./$outputDir/WORK
-analyze -f sverilog -lib WORK $my_verilog_files
+set analyze_defs {}
+if {$::env(TECH) == "saed32" || $::env(TECH) == "saed32psyn"} {
+    lappend analyze_defs -define SAED32_SRAM
+}
+analyze -f sverilog -lib WORK {*}$analyze_defs $my_verilog_files
 # If wrapper=0, we want to run against a specific module and pass
 # width to DC
 if { $wrapper == 1 } {
@@ -176,6 +180,12 @@ if {$tech == "sky130"} {
     } elseif {$drive == "FLOP"} {
         set_driving_cell -lib_cell DFQD1BWP30P140 -pin Q $all_in_ex_clk
     }
+} elseif {$tech == "saed32" || $tech == "saed32psyn"} {
+    if {$drive == "INV"} {
+        set_driving_cell -lib_cell INVX1_RVT -pin Y $all_in_ex_clk
+    } elseif {$drive == "FLOP"} {
+        set_driving_cell -lib_cell DFFX1_RVT -pin Q $all_in_ex_clk
+    }
 }
 
 # Set input/output delay
@@ -205,6 +215,12 @@ if {$tech == "sky130"} {
         set_load [expr [load_of tcbn28hpcplusbwp30p140tt0p9v25c/INVD4BWP30P140/I] * 1] [all_outputs]
     } elseif {$drive == "FLOP"} {
         set_load [expr [load_of tcbn28hpcplusbwp30p140tt0p9v25c/DFQD1BWP30P140/D] * 1] [all_outputs]
+    }
+} elseif {$tech == "saed32" || $tech == "saed32psyn"} {
+    if {$drive == "INV"} {
+        set_load [expr [load_of saed32rvt_tt1p05v25c/INVX4_RVT/A] * 1] [all_outputs]
+    } elseif {$drive == "FLOP"} {
+        set_load [expr [load_of saed32rvt_tt1p05v25c/DFFX1_RVT/D] * 1] [all_outputs]
     }
 }
 
@@ -271,11 +287,34 @@ set write_rep  1        ;# generates estimated area and timing report
 set write_cst  1        ;# generate report of constraints
 set write_hier 1        ;# generate hierarchy report
 
-# Report timing on the compiled design, before switching to the core below the wrapper: in topographical
-# mode the virtual placement and its extracted parasitics belong to the compiled design, so timing
-# reported on the core would leave out the wire delays.  Paths through core modules are named from here.
+# Switch to the sub-design (below wrapper) BEFORE all reports,
+# so area/timing are reported on the actual core, not the empty wrapper.
 if { $wrapper == 1 } {
     set tp "dut/"
+    set designname [format "%s%s" $my_design "__*"]
+    set found_designs [get_designs -quiet $designname]
+    if { [sizeof_collection $found_designs] > 0 } {
+        current_design [get_object_name [index_collection $found_designs 0]]
+        echo "Reporting on sub-design: [current_design]"
+    } else {
+        set found_base [get_designs -quiet $my_design]
+        if { [sizeof_collection $found_base] > 0 } {
+            current_design $my_design
+            echo "Reporting on sub-design (base name): $my_design"
+        } else {
+            echo "Warning: Sub-design not found — reporting on wrapper."
+        }
+    }
+    # Recreate clock on the sub-design for correct timing
+    set find_clock [ find port [list $my_clock_pin] ]
+    if { $find_clock != [list] } {
+        set my_clk $my_clock_pin
+        create_clock -period $my_period $my_clk
+        set_clock_uncertainty $my_uncertainty [get_clocks $my_clk]
+    } else {
+        set my_clk vclk
+        create_clock -period $my_period -name $my_clk
+    }
 } else {
     set tp ""
 }
@@ -453,26 +492,7 @@ redirect -append $filename { report_timing -capacitance -transition_time -nets -
 # redirect -append $filename { echo "\n\n\n//// Critical paths through priv/CSRReadValW ////\n\n\n" }
 # redirect -append $filename { report_timing -capacitance -transition_time -nets -through "${tp}priv/CSRReadValW" -nworst 1 }
 
-# Report on DESIGN, not wrapper.  However, design has a suffix for the parameters.
-if { $wrapper == 1 } {
-    set designname [format "%s%s" $my_design "__*"]
-    current_design $designname
-
-    # recreate clock below wrapper level or reporting doesn't work properly
-    set find_clock [ find port [list $my_clock_pin] ]
-    if {  $find_clock != [list] } {
-        echo "Found clock!"
-        set my_clk $my_clock_pin
-        create_clock -period $my_period $my_clk
-        set_clock_uncertainty $my_uncertainty [get_clocks $my_clk]
-    } else {
-        echo "Did not find clock! Design is probably combinational!"
-        set my_clk vclk
-        create_clock -period $my_period -name $my_clk
-    }
-}
-
-# Check design
+# Check design (current_design already set above)
 redirect $outputDir/reports/check_design.rpt { check_design }
 
 # Report Final Netlist (Hierarchical)

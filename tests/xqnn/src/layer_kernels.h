@@ -24,10 +24,12 @@
 
 /* X1T = X1 with cache-blocked loop order (same instructions per MAC, same bytes) */
 /* X2  = X1  + ldpi (post-increment load);  X2T = X1T + ldpi */
+/* X4  = X1  + hardware zero-overhead loop (hwloop CSR, eliminates bne+addi per iter) */
 enum { CFG_B0 = 0, CFG_B1 = 1, CFG_X0 = 2, CFG_X1 = 3, CFG_X1T = 4,
        CFG_X2 = 5, CFG_X2T = 6,
        CFG_X3 = 7,
-       CFG_W16 = 8 };   /* X3 = 2x2 blocking, no ldpi; W16 = W8A16 qmac16 (RTL slice only, layer_slice.c calls run_layer_w8a16) */
+       CFG_W16 = 8,
+       CFG_X4 = 9 };   /* X4 = X1 + hwloop; X3 = 2x2 blocking; W16 = W8A16 qmac16 */
 
 /* out is [M][N] int8 */
 void run_layer(const layer_t *L, int cfg, int8_t *out);

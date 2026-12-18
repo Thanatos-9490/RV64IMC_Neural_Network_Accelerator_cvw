@@ -160,6 +160,10 @@ module wallypipelinedcore import cvw::*; #(parameter cvw_t P) (
   logic                          BranchD, BranchE, JumpD, JumpE;
   logic                          DCacheStallM, ICacheStallF;
   logic                          WaitM;                           // wfi is waiting for an interrupt
+  // Xqnn Hardware Loop signals (between privileged CSRs and IFU)
+  logic                          WriteLP_COUNTM, WriteLP_STARTM, WriteLP_ENDM;
+  logic [P.XLEN-1:0]             LP_CSRWriteValM;
+  logic [P.XLEN-1:0]             LP_COUNT_REGW, LP_START_REGW, LP_END_REGW;
 
   // instruction fetch unit: PC, branch prediction, instruction cache
   ifu #(P) ifu(.clk, .reset,
@@ -183,7 +187,10 @@ module wallypipelinedcore import cvw::*; #(parameter cvw_t P) (
     .STATUS_MPP, .ENVCFG_PBMTE, .ENVCFG_ADUE, .ITLBWriteF, .sfencevmaM, .sfencevmaAllM, .ITLBMissOrUpdateAF,
     .HPTWInstrAccessFaultF, .HPTWInstrPageFaultF, .HPTWInstrAccessFaultHeldF, .HPTWInstrPageFaultHeldF,
     // pmp/pma (inside mmu) signals.
-    .PMPCFG_ARRAY_REGW, .PMPADDR_ARRAY_REGW, .InstrAccessFaultF);
+    .PMPCFG_ARRAY_REGW, .PMPADDR_ARRAY_REGW, .InstrAccessFaultF,
+    // Xqnn Hardware Loop
+    .WriteLP_COUNTM, .WriteLP_STARTM, .WriteLP_ENDM,
+    .LP_CSRWriteValM, .LP_COUNT_REGW, .LP_START_REGW, .LP_END_REGW);
 
   // integer execution unit: integer register file, datapath and controller
   ieu #(P) ieu(.clk, .reset,
@@ -275,6 +282,33 @@ module wallypipelinedcore import cvw::*; #(parameter cvw_t P) (
     .StallF, .StallD, .StallE, .StallM, .StallW,
     .FlushD, .FlushE, .FlushM, .FlushW);
 
+  // Xqnn Hardware Prefetch (next-line D-cache prefetch)
+  // Instantiated but output only used for performance counters;
+  // full integration requires AHB bus arbitration changes (future work).
+  if (P.XQNN_PREFETCH_SUPPORTED) begin : hwprefetch
+    logic [31:0] PFHitCount, PFMissCount, PFReqCount;
+    logic        PFReqValid, PFHit;
+    logic [P.PA_BITS-1:0] PFAdr;
+    // BusIdle approximation: no D-cache stall and no I-cache stall
+    logic BusIdleApprox;
+    assign BusIdleApprox = ~DCacheStallM & ~ICacheStallF;
+    prefetch #(P) pfetch(
+      .clk, .reset,
+      .DCacheMiss,
+      .DCacheMissAdr(IEUAdrM[P.PA_BITS-1:0]),
+      .BusIdle(BusIdleApprox),
+      .PrefetchReqValid(PFReqValid),
+      .PrefetchAdr(PFAdr),
+      .PrefetchHit(PFHit),
+      .NextDCacheAdr(IEUAdrE[P.PA_BITS-1:0]),
+      .PrefetchHitCount(PFHitCount),
+      .PrefetchMissCount(PFMissCount),
+      .PrefetchReqCount(PFReqCount));
+    // Note: PFReqValid/PFAdr would connect to EBU for actual prefetch requests.
+    // For this project, we use the prefetch module for simulation/measurement only.
+    // The performance counters are accessible via custom CSRs or waveform observation.
+  end
+
   // privileged unit
   if (P.ZICSR_SUPPORTED) begin : priv
     privileged #(P) priv(
@@ -297,14 +331,20 @@ module wallypipelinedcore import cvw::*; #(parameter cvw_t P) (
       .PrivilegeModeW, .SATP_REGW,
       .STATUS_MXR, .STATUS_SUM, .STATUS_MPRV, .STATUS_MPP, .STATUS_FS,
       .PMPCFG_ARRAY_REGW, .PMPADDR_ARRAY_REGW,
-      .FRM_REGW, .ENVCFG_CBE, .ENVCFG_PBMTE, .ENVCFG_ADUE, .WaitM, .BigEndianM);
+      .FRM_REGW, .ENVCFG_CBE, .ENVCFG_PBMTE, .ENVCFG_ADUE, .WaitM, .BigEndianM,
+      // Xqnn hwloop
+      .WriteLP_COUNTM, .WriteLP_STARTM, .WriteLP_ENDM, .LP_CSRWriteValM,
+      .LP_COUNT_REGW, .LP_START_REGW, .LP_END_REGW);
   end else begin
     assign {CSRReadValW, PrivilegeModeW,
             SATP_REGW, STATUS_MXR, STATUS_SUM, STATUS_MPRV, STATUS_MPP, STATUS_FS, FRM_REGW,
             // PMPCFG_ARRAY_REGW, PMPADDR_ARRAY_REGW,
             ENVCFG_CBE, ENVCFG_PBMTE, ENVCFG_ADUE,
             EPCM, TrapVectorM, RetM, TrapM,
-            sfencevmaM, sfencevmaAllM, BigEndianM, WaitM} = '0;
+            sfencevmaM, sfencevmaAllM, BigEndianM, WaitM,
+            WriteLP_COUNTM, WriteLP_STARTM, WriteLP_ENDM,
+            LP_CSRWriteValM} = '0;
+    assign {LP_COUNT_REGW, LP_START_REGW, LP_END_REGW} = '0;
   end
 
   // multiply/divide unit

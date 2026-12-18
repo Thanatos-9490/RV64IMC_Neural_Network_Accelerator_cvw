@@ -30,6 +30,8 @@ localparam logic ZICSR_SUPPORTED    = 1; // CSR Instructions
 localparam logic ZICCLSM_SUPPORTED  = 0; // Misaligned loads/stores
 localparam logic ZICOND_SUPPORTED   = 1; // Integer conditional operations
 localparam logic XQNN_SUPPORTED     = 0; // Xqnn: custom quantized-NN instructions qmac8, qreq (project extension)
+localparam logic XQNN_HWLOOP_SUPPORTED = 0; // Xqnn hw zero-overhead loop
+localparam logic XQNN_PREFETCH_SUPPORTED = 0; // Xqnn next-line D-cache hardware prefetch
 localparam logic XQNN_LDPI_SUPPORTED = 0; // Xqnn ldpi (post-increment 64-bit load), RV64 only
 
 // Multiplication & division extensions

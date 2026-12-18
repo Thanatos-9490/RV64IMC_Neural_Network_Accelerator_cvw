@@ -97,7 +97,12 @@ module privileged import cvw::*; #(parameter cvw_t P) (
   input  logic              InvalidateICacheM,                              // fence.i instruction
   output logic              BigEndianM,                                     // Use big endian in current privilege mode
   // Fault outputs
-  output logic              WaitM                                           // wfi is waiting for an interrupt: stall the pipeline
+  output logic              WaitM,                                          // wfi is waiting for an interrupt: stall the pipeline
+  // Xqnn Hardware Loop: CSR write strobes → IFU
+  output logic              WriteLP_COUNTM, WriteLP_STARTM, WriteLP_ENDM,
+  output logic [P.XLEN-1:0] LP_CSRWriteValM,
+  // Xqnn Hardware Loop: CSR values ← IFU (for csrr)
+  input  logic [P.XLEN-1:0] LP_COUNT_REGW, LP_START_REGW, LP_END_REGW
 );
 
   logic [4:0]               CauseM;                                         // trap cause
@@ -149,7 +154,11 @@ module privileged import cvw::*; #(parameter cvw_t P) (
     .SATP_REGW, .PMPCFG_ARRAY_REGW, .PMPADDR_ARRAY_REGW,
     .SetFflagsM, .FRM_REGW, .ENVCFG_CBE, .ENVCFG_PBMTE, .ENVCFG_ADUE,
     .EPCM, .TrapVectorM,
-    .CSRReadValW, .IllegalCSRAccessM, .BigEndianM);
+    .CSRReadValW, .IllegalCSRAccessM, .BigEndianM,
+    // Xqnn hwloop
+    .WriteLP_COUNTM, .WriteLP_STARTM, .WriteLP_ENDM,
+    .LP_CSRWriteValM,
+    .LP_COUNT_REGW, .LP_START_REGW, .LP_END_REGW);
 
   // pipeline early-arriving trap sources
   privpiperegs ppr(.clk, .reset, .StallD, .StallE, .StallM, .FlushD, .FlushE, .FlushM,

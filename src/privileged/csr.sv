@@ -58,6 +58,15 @@ module csr import cvw::*; #(parameter cvw_t P) (
   input  logic                     InvalidateICacheM,
   input  logic                     DivBusyE,                  // integer divide busy
   input  logic                     FDivBusyE,                 // floating point divide busy
+  // Xqnn Hardware Loop: CSR write strobes from csrm → IFU/hwloop (routed via wallypipelinedcore)
+  output logic                     WriteLP_COUNTM,
+  output logic                     WriteLP_STARTM,
+  output logic                     WriteLP_ENDM,
+  output logic [P.XLEN-1:0]        LP_CSRWriteValM,
+  // hwloop CSR read values from IFU → csrm (for csrr)
+  input  logic [P.XLEN-1:0]        LP_COUNT_REGW,
+  input  logic [P.XLEN-1:0]        LP_START_REGW,
+  input  logic [P.XLEN-1:0]        LP_END_REGW,
   // outputs from CSRs
   output logic [1:0]               STATUS_MPP,
   output logic                     STATUS_SPP, STATUS_TSR, STATUS_TVM,
@@ -217,6 +226,9 @@ module csr import cvw::*; #(parameter cvw_t P) (
     .STATUS_MIE, .STATUS_SIE, .STATUS_MXR, .STATUS_SUM, .STATUS_MPRV, .STATUS_TVM,
     .STATUS_FS, .BigEndianM);
 
+  // LP_CSRWriteValM: expose CSRWriteValM to IFU for auto lp_start capture
+  assign LP_CSRWriteValM = CSRWriteValM;
+
   csrm #(P) csrm(.clk, .reset,
     .UngatedCSRMWriteM, .CSRMWriteM, .MTrapM, .CSRAdrM,
     .NextEPCM, .NextCauseM, .NextXtvalM, .MSTATUS_REGW, .MSTATUSH_REGW,
@@ -225,7 +237,10 @@ module csr import cvw::*; #(parameter cvw_t P) (
     .MEDELEG_REGW, .MIDELEG_REGW, .PMPCFG_ARRAY_REGW, .PMPADDR_ARRAY_REGW,
     .MIP_REGW, .MIE_REGW, .WriteMSTATUSM, .WriteMSTATUSHM,
     .IllegalCSRMAccessM, .IllegalCSRMWriteReadonlyM,
-    .MENVCFG_REGW);
+    .MENVCFG_REGW,
+    // Xqnn hwloop CSR strobes
+    .WriteLP_COUNTM, .WriteLP_STARTM, .WriteLP_ENDM,
+    .LP_COUNT_REGW, .LP_START_REGW, .LP_END_REGW);
 
   if (P.S_SUPPORTED) begin : csrs
     logic STCE;

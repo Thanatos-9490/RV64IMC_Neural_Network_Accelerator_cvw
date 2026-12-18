@@ -1,0 +1,191 @@
+
+
+
+//// Critical paths through entire mdu ////
+
+
+
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -nets
+        -max_paths 1
+        -transition_time
+        -capacitance
+Design : wallypipelinedcore__743949
+Version: X-2025.06
+Date   : Fri Dec 18 18:02:19 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: tt1p05v25c   Library: saed32rvt_tt1p05v25c
+Wire Load Model Mode: enclosed
+
+  Startpoint: mdu.mdu/mul/PP2Reg/q_reg[64]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: mdu.mdu/MDUResultWReg/q_reg[37]
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  wallypipelinedcore__743949
+                     4000000               saed32rvt_tt1p05v25c
+
+  Point                                       Fanout       Cap     Trans      Incr       Path
+  ----------------------------------------------------------------------------------------------
+  clock clk (rise edge)                                                   0.000000   0.000000
+  clock network delay (ideal)                                             0.000000   0.000000
+  mdu.mdu/mul/PP2Reg/q_reg[64]/CLK (DFFX1_RVT)                  0.000000  0.000000 # 0.000000 r
+  mdu.mdu/mul/PP2Reg/q_reg[64]/Q (DFFX1_RVT) <-                 0.017547  0.079528   0.079528 r
+  mdu.mdu/mul/PP2M[64] (net)                    1     1.058722            0.000000   0.079528 r
+  U13326/C1 (HADDX1_RVT)                                        0.023939  0.383480   0.463008 r
+  n15761 (net)                                  1     1.960283            0.000000   0.463008 r
+  U13318/S (FADDX1_RVT)                                         0.025055  0.717526   1.180534 f
+  n15767 (net)                                  2     1.276732            0.000000   1.180534 f
+  U13319/Y (NOR2X0_RVT)                                         0.017964  0.325735   1.506269 r
+  n16138 (net)                                  3     1.860991            0.000000   1.506269 r
+  U13320/Y (NOR2X0_RVT)                                         0.012462  0.369497   1.875766 f
+  n15771 (net)                                  1     0.591677            0.000000   1.875766 f
+  U13334/Y (AOI21X1_RVT)                                        0.015492  0.242611   2.118377 r
+  n16089 (net)                                  2     1.173763            0.000000   2.118377 r
+  U13342/Y (OAI21X1_RVT)                                        0.019971  0.283581   2.401958 f
+  n15996 (net)                                  2     1.193066            0.000000   2.401958 f
+  U13389/Y (AOI21X1_RVT)                                        0.015456  0.287891   2.689849 r
+  n15983 (net)                                  2     1.173763            0.000000   2.689849 r
+  U13598/Y (OAI21X1_RVT)                                        0.026341  0.289833   2.979682 f
+  n21557 (net)                                  4     2.551814            0.000000   2.979682 f
+  U13599/Y (INVX1_RVT)                                          0.025158  0.438670   3.418353 r
+  n22241 (net)                                  4     2.958813            0.000000   3.418353 r
+  U4892/Y (XNOR2X1_RVT)                                         0.022885  0.713811   4.132164 r
+  n3792 (net)                                   1     0.611748            0.000000   4.132164 r
+  U13606/Y (NOR2X0_RVT)                                         0.013082  0.242737   4.374901 f
+  n15991 (net)                                  1     0.710244            0.000000   4.374901 f
+  U13607/Y (NOR2X0_RVT)                                         0.015320  0.270038   4.644939 r
+  n17120 (net)                                  2     1.326409            0.000000   4.644939 r
+  U15081/Y (NOR2X0_RVT)                                         0.017950  0.328051   4.972990 f
+  n21516 (net)                                  3     1.736351            0.000000   4.972990 f
+  U21849/Y (NBUFFX2_RVT)                                        0.027790  0.302222   5.275212 f
+  n22616 (net)                                 12     6.980993            0.000000   5.275212 f
+  U21855/Y (OR3X1_RVT)                                          0.015276  0.822894   6.098105 f
+  n5047 (net)                                   1     0.559111            0.000000   6.098105 f
+  mdu.mdu/MDUResultWReg/q_reg[37]/D (DFFX1_RVT)                 0.015276  0.180741   6.278846 f
+  data arrival time                                                                  6.278846
+
+  clock clk (rise edge)                                                   1.000000   1.000000
+  clock network delay (ideal)                                             0.000000   1.000000
+  mdu.mdu/MDUResultWReg/q_reg[37]/CLK (DFFX1_RVT)                         0.000000   1.000000 r
+  library setup time                                                      -0.022221  0.977779
+  data required time                                                                 0.977779
+  ----------------------------------------------------------------------------------------------
+  data required time                                                                 0.977779
+  data arrival time                                                                  -6.278846
+  ----------------------------------------------------------------------------------------------
+  slack (VIOLATED)                                                                   -5.301067
+
+
+1
+
+
+
+//// Critical paths through multiply unit ////
+
+
+
+Warning: Can't find objects matching 'dut/mdu.mdu/genblk1.mul/*' in design 'wallypipelinedcore__743949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0
+
+
+
+//// Critical paths through redundant multiplier ////
+
+
+
+Warning: Can't find objects matching 'dut/mdu.mdu/genblk1.mul/bigmul/*' in design 'wallypipelinedcore__743949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0
+
+
+
+//// Critical path through ProdM (mul output) ////
+
+
+
+Warning: Can't find object 'dut/mdu.mdu/genblk1.ProdM' in design 'wallypipelinedcore__743949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0
+
+
+
+//// Critical path through PP0E (mul partial product) ////
+
+
+
+Warning: Can't find object 'dut/mdu.mdu/genblk1.mul/PP0E' in design 'wallypipelinedcore__743949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0
+
+
+
+//// Critical paths through divide unit ////
+
+
+
+Warning: Can't find objects matching 'dut/mdu.mdu/genblk1.div/*' in design 'wallypipelinedcore__743949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0
+
+
+
+//// Critical path through QuotM (div output) ////
+
+
+
+Warning: Can't find object 'dut/mdu.mdu/genblk1.QuotM' in design 'wallypipelinedcore__743949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0
+
+
+
+//// Critical path through RemM (div output) ////
+
+
+
+Warning: Can't find object 'dut/mdu.mdu/genblk1.RemM' in design 'wallypipelinedcore__743949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0
+
+
+
+//// Critical path through div/WNextE ////
+
+
+
+Warning: Can't find object 'dut/mdu.mdu/genblk1.div/WNextE' in design 'wallypipelinedcore__743949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0
+
+
+
+//// Critical path through div/XQNextE ////
+
+
+
+Warning: Can't find object 'dut/mdu.mdu/genblk1.div/XQNextE' in design 'wallypipelinedcore__743949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0
+
+
+
+//// Critical path through div/DAbsBE ////
+
+
+
+Warning: Can't find object 'dut/mdu.mdu/genblk1.div/DAbsBE' in design 'wallypipelinedcore__743949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0

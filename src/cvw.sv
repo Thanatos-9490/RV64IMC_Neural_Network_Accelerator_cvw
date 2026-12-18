@@ -109,6 +109,8 @@ typedef struct packed {
   logic         ZICOND_SUPPORTED;
   logic         XQNN_SUPPORTED;
   logic         XQNN_LDPI_SUPPORTED;
+  logic         XQNN_HWLOOP_SUPPORTED;    // Xqnn hardware zero-overhead loop (lp_count CSR)
+  logic         XQNN_PREFETCH_SUPPORTED;  // Xqnn next-line D-cache hardware prefetch
   logic         ZAAMO_SUPPORTED;
   logic         ZALRSC_SUPPORTED;
 

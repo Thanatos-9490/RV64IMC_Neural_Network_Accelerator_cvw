@@ -1,0 +1,395 @@
+
+
+
+//// Critical paths through Stall ////
+
+
+
+Warning: Can't find objects matching 'dut/Stall*' in design 'wallypipelinedcore__547949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0
+
+
+
+//// Critical paths through ifu ////
+
+
+
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -nets
+        -max_paths 1
+        -transition_time
+        -capacitance
+Design : wallypipelinedcore__547949
+Version: X-2025.06
+Date   : Fri Dec 18 16:53:01 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: tt1p05v25c   Library: saed32rvt_tt1p05v25c
+Wire Load Model Mode: enclosed
+
+  Startpoint: ifu/AlignedInstrRawDFlop/q_reg[21]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: ifu/pcreg/q_reg[63]
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  wallypipelinedcore__547949
+                     4000000               saed32rvt_tt1p05v25c
+
+  Point                                       Fanout       Cap     Trans      Incr       Path
+  ----------------------------------------------------------------------------------------------
+  clock clk (rise edge)                                                   0.000000   0.000000
+  clock network delay (ideal)                                             0.000000   0.000000
+  ifu/AlignedInstrRawDFlop/q_reg[21]/CLK (DFFX1_RVT)            0.000000  0.000000 # 0.000000 r
+  ifu/AlignedInstrRawDFlop/q_reg[21]/Q (DFFX1_RVT) <-           0.046058  0.101909   0.101909 r
+  ifu/InstrRawD[21] (net)                      12     7.308125            0.000000   0.101909 r
+  U11775/Y (XOR2X2_RVT)                                         0.021709  1.837439   1.939349 f
+  n14765 (net)                                  1     0.615529            0.000000   1.939349 f
+  U11776/Y (OR3X1_RVT)                                          0.016011  0.238575   2.177923 f
+  n14768 (net)                                  1     0.609290            0.000000   2.177923 f
+  U11778/Y (NOR3X0_RVT)                                         0.013587  0.247997   2.425920 r
+  n14770 (net)                                  1     0.720614            0.000000   2.425920 r
+  U11779/Y (NOR2X0_RVT)                                         0.012952  0.271964   2.697884 f
+  n14772 (net)                                  1     0.709166            0.000000   2.697884 f
+  U3988/Y (OR2X1_RVT)                                           0.012162  0.254555   2.952439 f
+  n14774 (net)                                  1     0.617014            0.000000   2.952439 f
+  U11780/Y (NOR2X0_RVT)                                         0.012891  0.240807   3.193247 r
+  n14775 (net)                                  1     0.720614            0.000000   3.193247 r
+  U11781/Y (NOR2X0_RVT)                                         0.019317  0.277401   3.470647 f
+  n18580 (net)                                  3     2.025583            0.000000   3.470647 f
+  U11782/Y (NOR2X0_RVT)                                         0.015137  0.366753   3.837400 r
+  n14801 (net)                                  2     1.186519            0.000000   3.837400 r
+  U11831/Y (NBUFFX2_RVT)                                        0.048975  0.280985   4.118385 r
+  n20736 (net)                                 24     15.573549           0.000000   4.118385 r
+  U20279/Y (OR2X1_RVT)                                          0.024672  2.547753   6.666138 r
+  n23506 (net)                                  4     2.459515            0.000000   6.666138 r
+  U20280/Y (NOR2X0_RVT)                                         0.022473  0.428474   7.094612 f
+  n20764 (net)                                  4     2.586047            0.000000   7.094612 f
+  U20327/Y (INVX1_RVT)                                          0.029802  0.441908   7.536520 r
+  n20765 (net)                                  6     4.293090            0.000000   7.536520 r
+  U24308/Y (INVX1_RVT)                                          0.042293  0.581786   8.118306 f
+  n24913 (net)                                  9     5.749259            0.000000   8.118306 f
+  U24228/Y (OR2X1_RVT)                                          0.013698  0.662308   8.780614 f
+  n24738 (net)                                  1     0.480922            0.000000   8.780614 f
+  U4040/Y (OA21X1_RVT)                                          0.017902  0.186440   8.967054 f
+  n24740 (net)                                  1     0.668149            0.000000   8.967054 f
+  U24229/Y (OR3X1_RVT)                                          0.015139  0.246943   9.213998 f
+  n5343 (net)                                   1     0.558935            0.000000   9.213998 f
+  ifu/pcreg/q_reg[63]/D (DFFX2_RVT)                             0.015139  0.180684   9.394682 f
+  data arrival time                                                                  9.394682
+
+  clock clk (rise edge)                                                   1.000000   1.000000
+  clock network delay (ideal)                                             0.000000   1.000000
+  ifu/pcreg/q_reg[63]/CLK (DFFX2_RVT)                                     0.000000   1.000000 r
+  library setup time                                                      -0.026516  0.973484
+  data required time                                                                 0.973484
+  ----------------------------------------------------------------------------------------------
+  data required time                                                                 0.973484
+  data arrival time                                                                  -9.394682
+  ----------------------------------------------------------------------------------------------
+  slack (VIOLATED)                                                                   -8.421198
+
+
+1
+
+
+
+//// Critical paths through ieu ////
+
+
+
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -nets
+        -max_paths 1
+        -transition_time
+        -capacitance
+Design : wallypipelinedcore__547949
+Version: X-2025.06
+Date   : Fri Dec 18 16:53:01 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: tt1p05v25c   Library: saed32rvt_tt1p05v25c
+Wire Load Model Mode: enclosed
+
+  Startpoint: ifu/AlignedInstrRawDFlop/q_reg[20]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: ieu/dp/RD2EReg/q_reg[34]
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  wallypipelinedcore__547949
+                     4000000               saed32rvt_tt1p05v25c
+  regfile_64_0_0     35000                 saed32rvt_tt1p05v25c
+
+  Point                                       Fanout       Cap     Trans      Incr       Path
+  ----------------------------------------------------------------------------------------------
+  clock clk (rise edge)                                                   0.000000   0.000000
+  clock network delay (ideal)                                             0.000000   0.000000
+  ifu/AlignedInstrRawDFlop/q_reg[20]/CLK (DFFX1_RVT)            0.000000  0.000000 # 0.000000 r
+  ifu/AlignedInstrRawDFlop/q_reg[20]/Q (DFFX1_RVT)              0.050761  0.109599   0.109599 f
+  ifu/InstrRawD[20] (net)                      12     7.145267            0.000000   0.109599 f
+  ieu/dp/regf/a2[0] (regfile_64_0_0)                                      0.000000   0.109599 f
+  ieu/dp/regf/a2[0] (net)                             7.145267            0.000000   0.109599 f
+  ieu/dp/regf/U1595/Y (INVX0_RVT)                               0.035421  0.854767   0.964366 r
+  ieu/dp/regf/n1494 (net)                       4     2.108027            0.000000   0.964366 r
+  ieu/dp/regf/U1597/Y (AND3X1_RVT)                              0.028053  0.063483   1.027849 r
+  ieu/dp/regf/n1512 (net)                       4     2.428164            0.000000   1.027849 r
+  ieu/dp/regf/U1669/Y (AND2X1_RVT)                              0.028053  0.058151   1.086000 r
+  ieu/dp/regf/n2891 (net)                       6     3.500121            0.000000   1.086000 r
+  ieu/dp/regf/U2243/Y (NBUFFX2_RVT)                             0.027057  0.057887   1.143887 r
+  ieu/dp/regf/n2299 (net)                      12     6.430646            0.000000   1.143887 r
+  ieu/dp/regf/U2461/Y (AO22X1_RVT)                              0.019303  0.073721   1.217608 r
+  ieu/dp/regf/n2258 (net)                       1     0.559311            0.000000   1.217608 r
+  ieu/dp/regf/U2465/Y (NOR4X1_RVT)                              0.015144  0.076868   1.294476 f
+  ieu/dp/regf/n2259 (net)                       1     0.582751            0.000000   1.294476 f
+  ieu/dp/regf/U2466/Y (NAND4X0_RVT)                             0.027425  0.036661   1.331137 r
+  ieu/dp/regf/rd2[34] (net)                     1     0.603777            0.000000   1.331137 r
+  ieu/dp/regf/rd2[34] (regfile_64_0_0) <-                                 0.000000   1.331137 r
+  ieu/dp/R2D[34] (net)                                0.603777            0.000000   1.331137 r
+  U15677/Y (INVX0_RVT)                                          0.017691  0.207987   1.539124 f
+  n17956 (net)                                  1     0.617014            0.000000   1.539124 f
+  U15678/Y (NOR2X0_RVT)                                         0.013034  0.242104   1.781228 r
+  n17957 (net)                                  1     0.550109            0.000000   1.781228 r
+  U15679/Y (AO21X1_RVT)                                         0.021019  0.203404   1.984633 r
+  n4772 (net)                                   1     0.563242            0.000000   1.984633 r
+  ieu/dp/RD2EReg/q_reg[34]/D (DFFX1_RVT)                        0.021019  0.182076   2.166709 r
+  data arrival time                                                                  2.166709
+
+  clock clk (rise edge)                                                   1.000000   1.000000
+  clock network delay (ideal)                                             0.000000   1.000000
+  ieu/dp/RD2EReg/q_reg[34]/CLK (DFFX1_RVT)                                0.000000   1.000000 r
+  library setup time                                                      -0.031711  0.968289
+  data required time                                                                 0.968289
+  ----------------------------------------------------------------------------------------------
+  data required time                                                                 0.968289
+  data arrival time                                                                  -2.166709
+  ----------------------------------------------------------------------------------------------
+  slack (VIOLATED)                                                                   -1.198421
+
+
+1
+
+
+
+//// Critical paths through lsu ////
+
+
+
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -nets
+        -max_paths 1
+        -transition_time
+        -capacitance
+Design : wallypipelinedcore__547949
+Version: X-2025.06
+Date   : Fri Dec 18 16:53:01 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: tt1p05v25c   Library: saed32rvt_tt1p05v25c
+Wire Load Model Mode: enclosed
+
+  Startpoint: lsu/AddressMReg/q_reg[2]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: lsu/bus.dcache.ahbcacheinterface/genblk3.HWSTRBReg/q_reg[4]
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  wallypipelinedcore__547949
+                     4000000               saed32rvt_tt1p05v25c
+
+  Point                                       Fanout       Cap     Trans      Incr       Path
+  ----------------------------------------------------------------------------------------------
+  clock clk (rise edge)                                                   0.000000   0.000000
+  clock network delay (ideal)                                             0.000000   0.000000
+  lsu/AddressMReg/q_reg[2]/CLK (DFFX1_RVT)                      0.000000  0.000000 # 0.000000 r
+  lsu/AddressMReg/q_reg[2]/Q (DFFX1_RVT) <-                     0.025265  0.090939   0.090939 f
+  lsu/PAdrM[2] (net)                            4     2.382572            0.000000   0.090939 f
+  U11894/Y (NOR2X0_RVT)                                         0.025205  0.380899   0.471839 r
+  n25252 (net)                                  6     3.392125            0.000000   0.471839 r
+  U11905/Y (INVX0_RVT)                                          0.021673  0.431316   0.903154 f
+  n14861 (net)                                  2     1.267892            0.000000   0.903154 f
+  U11906/Y (OR2X1_RVT)                                          0.021844  0.288925   1.192079 f
+  n25257 (net)                                  3     2.136456            0.000000   1.192079 f
+  U24601/Y (NOR2X0_RVT)                                         0.012744  0.365452   1.557531 r
+  n25259 (net)                                  1     0.716043            0.000000   1.557531 r
+  U24602/Y (OR2X1_RVT)                                          0.013894  0.258635   1.816165 r
+  n25261 (net)                                  1     0.601389            0.000000   1.816165 r
+  U24603/Y (AO221X1_RVT)                                        0.023957  0.235033   2.051198 r
+  n3240 (net)                                   1     0.563242            0.000000   2.051198 r
+  lsu/bus.dcache.ahbcacheinterface/genblk3.HWSTRBReg/q_reg[4]/D (DFFX1_RVT)
+                                                                0.023957  0.182076   2.233275 r
+  data arrival time                                                                  2.233275
+
+  clock clk (rise edge)                                                   1.000000   1.000000
+  clock network delay (ideal)                                             0.000000   1.000000
+  lsu/bus.dcache.ahbcacheinterface/genblk3.HWSTRBReg/q_reg[4]/CLK (DFFX1_RVT)
+                                                                          0.000000   1.000000 r
+  library setup time                                                      -0.032373  0.967627
+  data required time                                                                 0.967627
+  ----------------------------------------------------------------------------------------------
+  data required time                                                                 0.967627
+  data arrival time                                                                  -2.233275
+  ----------------------------------------------------------------------------------------------
+  slack (VIOLATED)                                                                   -1.265648
+
+
+1
+
+
+
+//// Critical paths through ebu (ahblite) ////
+
+
+
+Warning: Can't find objects matching 'dut/ebu/*' in design 'wallypipelinedcore__547949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0
+
+
+
+//// Critical paths through mdu ////
+
+
+
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -nets
+        -max_paths 1
+        -transition_time
+        -capacitance
+Design : wallypipelinedcore__547949
+Version: X-2025.06
+Date   : Fri Dec 18 16:53:01 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: tt1p05v25c   Library: saed32rvt_tt1p05v25c
+Wire Load Model Mode: enclosed
+
+  Startpoint: mdu.mdu/mul/PP2Reg/q_reg[64]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: mdu.mdu/MDUResultWReg/q_reg[34]
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  wallypipelinedcore__547949
+                     4000000               saed32rvt_tt1p05v25c
+
+  Point                                       Fanout       Cap     Trans      Incr       Path
+  ----------------------------------------------------------------------------------------------
+  clock clk (rise edge)                                                   0.000000   0.000000
+  clock network delay (ideal)                                             0.000000   0.000000
+  mdu.mdu/mul/PP2Reg/q_reg[64]/CLK (DFFX1_RVT)                  0.000000  0.000000 # 0.000000 r
+  mdu.mdu/mul/PP2Reg/q_reg[64]/Q (DFFX1_RVT) <-                 0.017547  0.079528   0.079528 r
+  mdu.mdu/mul/PP2M[64] (net)                    1     1.058722            0.000000   0.079528 r
+  U12165/C1 (HADDX1_RVT)                                        0.023939  0.383480   0.463008 r
+  n15039 (net)                                  1     1.960283            0.000000   0.463008 r
+  U12157/S (FADDX1_RVT)                                         0.025055  0.717526   1.180534 f
+  n15045 (net)                                  2     1.276732            0.000000   1.180534 f
+  U12158/Y (NOR2X0_RVT)                                         0.017964  0.325735   1.506269 r
+  n15877 (net)                                  3     1.860991            0.000000   1.506269 r
+  U12159/Y (NOR2X0_RVT)                                         0.012462  0.369497   1.875766 f
+  n15049 (net)                                  1     0.591677            0.000000   1.875766 f
+  U12173/Y (AOI21X1_RVT)                                        0.015492  0.242611   2.118377 r
+  n15427 (net)                                  2     1.173763            0.000000   2.118377 r
+  U12181/Y (OAI21X1_RVT)                                        0.019971  0.283581   2.401958 f
+  n15181 (net)                                  2     1.193066            0.000000   2.401958 f
+  U12228/Y (AOI21X1_RVT)                                        0.015456  0.287891   2.689849 r
+  n15925 (net)                                  2     1.173763            0.000000   2.689849 r
+  U13246/Y (OAI21X1_RVT)                                        0.026341  0.289833   2.979682 f
+  n20979 (net)                                  4     2.551814            0.000000   2.979682 f
+  U13247/Y (INVX1_RVT)                                          0.025158  0.438670   3.418353 r
+  n20910 (net)                                  4     2.958813            0.000000   3.418353 r
+  U3702/Y (XNOR2X1_RVT)                                         0.022885  0.713811   4.132164 r
+  n2977 (net)                                   1     0.611748            0.000000   4.132164 r
+  U13254/Y (NOR2X0_RVT)                                         0.013082  0.242737   4.374901 f
+  n15933 (net)                                  1     0.710244            0.000000   4.374901 f
+  U13255/Y (NOR2X0_RVT)                                         0.015320  0.270038   4.644939 r
+  n18292 (net)                                  2     1.326409            0.000000   4.644939 r
+  U16234/Y (NOR2X0_RVT)                                         0.017950  0.328051   4.972990 f
+  n21065 (net)                                  3     1.736351            0.000000   4.972990 f
+  U20394/Y (NBUFFX2_RVT)                                        0.027790  0.302222   5.275212 f
+  n22100 (net)                                 12     6.980993            0.000000   5.275212 f
+  U21566/Y (OR3X1_RVT)                                          0.015304  0.822894   6.098105 f
+  n5052 (net)                                   1     0.559111            0.000000   6.098105 f
+  mdu.mdu/MDUResultWReg/q_reg[34]/D (DFFX1_RVT)                 0.015304  0.180741   6.278846 f
+  data arrival time                                                                  6.278846
+
+  clock clk (rise edge)                                                   1.000000   1.000000
+  clock network delay (ideal)                                             0.000000   1.000000
+  mdu.mdu/MDUResultWReg/q_reg[34]/CLK (DFFX1_RVT)                         0.000000   1.000000 r
+  library setup time                                                      -0.022234  0.977766
+  data required time                                                                 0.977766
+  ----------------------------------------------------------------------------------------------
+  data required time                                                                 0.977766
+  data arrival time                                                                  -6.278846
+  ----------------------------------------------------------------------------------------------
+  slack (VIOLATED)                                                                   -5.301081
+
+
+1
+
+
+
+//// Critical paths through hzu ////
+
+
+
+Warning: Can't find objects matching 'dut/hzu/*' in design 'wallypipelinedcore__547949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0
+
+
+
+//// Critical paths through priv ////
+
+
+
+Warning: Can't find objects matching 'dut/priv/*' in design 'wallypipelinedcore__547949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0
+
+
+
+//// Critical paths through fpu ////
+
+
+
+Warning: Can't find objects matching 'dut/fpu/*' in design 'wallypipelinedcore__547949'. (UID-95)
+Error: Value for list '-through' must have 1 elements. (CMD-036)
+0

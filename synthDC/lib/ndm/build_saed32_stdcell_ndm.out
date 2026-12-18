@@ -1,0 +1,64 @@
+
+                              Library Manager (TM)
+
+             Version U-2022.12-SP6 for linux64 - Aug 25, 2023 -SLE
+
+                    Copyright (c) 1988 - 2023 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+ 
+Information: Term was not able to be set up using xterm-256color . Using "xterm" by default instead. (CLE-10)
+# Build SAED32 Standard Cell NDM Library
+# This script creates the NDM reference library for SAED32 standard cells
+# For EE Workstation only (NTHUCAD users should use pre-built NDM)
+set SAED32 $::env(SAED32)
+/usr/cadtool/ee6455/SAED32_EDK
+# EE Workstation paths (comment/uncomment based on workstation)
+set LEF_FILE $SAED32/lib/stdcell_rvt/lef/saed32nm_rvt_1p9m.lef
+/usr/cadtool/ee6455/SAED32_EDK/lib/stdcell_rvt/lef/saed32nm_rvt_1p9m.lef
+set DB_FILE  $SAED32/lib/stdcell_rvt/db_nldm/saed32rvt_tt1p05v25c.db
+/usr/cadtool/ee6455/SAED32_EDK/lib/stdcell_rvt/db_nldm/saed32rvt_tt1p05v25c.db
+# NTHUCAD paths (uncomment if using NTHUCAD - should use pre-built NDM)
+# set LEF_FILE $SAED32/lib/stdcell_rvt/lef/saed32nm_rvt_1p9m.lef
+# set DB_FILE  $SAED32/lib/stdcell_rvt/db_nldm/saed32rvt_tt1p05v25c.db
+# Check if files exist
+if {![file exists $LEF_FILE]} {
+    puts "ERROR: LEF file not found: $LEF_FILE"
+    exit 1
+}
+if {![file exists $DB_FILE]} {
+    puts "ERROR: DB file not found: $DB_FILE"
+    exit 1
+}
+# Create NDM workspace
+puts "Creating standard-cell NDM workspace..."
+Creating standard-cell NDM workspace...
+create_workspace lib/ndm/saed32_stdcell.ndm -technology $LEF_FILE
+Error: Invalid library name  (LMUI-007)
+Information: script '/home/course/ee645510/RV64IMC_neural_network_acceleration_cvw/synthDC/scripts/build_saed32_stdcell_ndm.tcl'
+	stopped at line 28 due to error. (CMD-081)
+Extended error info:
+
+    while executing
+"create_workspace lib/ndm/saed32_stdcell.ndm -technology $LEF_FILE"
+    (file "/home/course/ee645510/RV64IMC_neural_network_acceleration_cvw/synthDC/scripts/build_saed32_stdcell_ndm.tcl" line 28)
+ -- End Extended Error Info
+lm_shell> it 
+Error: unknown command 'it' (CMD-005)
+lm_shell> exit
+Maximum memory usage for this session: 91.05 MB
+CPU usage for this session:      4 seconds (  0.00 hours)
+Elapsed time for this session:     68 seconds (  0.02 hours)
+Thank you for using Library Manager.

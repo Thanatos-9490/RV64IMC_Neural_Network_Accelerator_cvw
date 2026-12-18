@@ -1,0 +1,67 @@
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -nets
+        -max_paths 1
+        -transition_time
+        -capacitance
+Design : wallypipelinedcore__898949
+Version: X-2025.06
+Date   : Fri Dec 18 16:33:14 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: tt1p05v25c   Library: saed32rvt_tt1p05v25c
+Wire Load Model Mode: enclosed
+
+  Startpoint: ieu/dp/regf/rf_reg[18][8]
+              (falling edge-triggered flip-flop clocked by clk)
+  Endpoint: ieu/dp/RD1EReg/q_reg[8]
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  wallypipelinedcore__898949
+                     4000000               saed32rvt_tt1p05v25c
+  regfile_64_0_0     35000                 saed32rvt_tt1p05v25c
+
+  Point                                       Fanout       Cap     Trans      Incr       Path
+  ----------------------------------------------------------------------------------------------
+  clock clk (fall edge)                                                   0.500000   0.500000
+  clock network delay (ideal)                                             0.000000   0.500000
+  ieu/dp/regf/rf_reg[18][8]/CLK (DFFNX1_RVT)                    0.000000  0.000000 # 0.500000 f
+  ieu/dp/regf/rf_reg[18][8]/Q (DFFNX1_RVT)                      0.021875  0.077743   0.577743 f
+  ieu/dp/regf/rf[18][8] (net)                   3     1.606246            0.000000   0.577743 f
+  ieu/dp/regf/U305/Y (AO22X1_RVT)                               0.014688  0.054450   0.632193 f
+  ieu/dp/regf/n193 (net)                        1     0.569701            0.000000   0.632193 f
+  ieu/dp/regf/U309/Y (NOR4X1_RVT)                               0.013785  0.077666   0.709859 r
+  ieu/dp/regf/n194 (net)                        1     0.595823            0.000000   0.709859 r
+  ieu/dp/regf/U310/Y (NAND4X0_RVT)                              0.037554  0.047723   0.757582 f
+  ieu/dp/regf/rd1[8] (net)                      1     0.599371            0.000000   0.757582 f
+  ieu/dp/regf/rd1[8] (regfile_64_0_0)                                     0.000000   0.757582 f
+  ieu/dp/R1D[8] (net)                                 0.599371            0.000000   0.757582 f
+  U9574/Y (INVX0_RVT)                                           0.021239  0.212348   0.969930 r
+  n9246 (net)                                   1     0.624930            0.000000   0.969930 r
+  U9575/Y (OAI22X1_RVT)                                         0.013344  0.243509   1.213439 f
+  n4945 (net)                                   1     0.559111            0.000000   1.213439 f
+  ieu/dp/RD1EReg/q_reg[8]/D (DFFX1_RVT)                         0.013344  0.180741   1.394180 f
+  data arrival time                                                                  1.394180
+
+  clock clk (rise edge)                                                   1.000000   1.000000
+  clock network delay (ideal)                                             0.000000   1.000000
+  ieu/dp/RD1EReg/q_reg[8]/CLK (DFFX1_RVT)                                 0.000000   1.000000 r
+  library setup time                                                      -0.021328  0.978672
+  data required time                                                                 0.978672
+  ----------------------------------------------------------------------------------------------
+  data required time                                                                 0.978672
+  data arrival time                                                                  -1.394180
+  ----------------------------------------------------------------------------------------------
+  slack (VIOLATED)                                                                   -0.415508
+
+
+1

@@ -102,31 +102,19 @@ lappend search_path ./mapped
 if {$tech == "saed32" || $tech == "saed32psyn"} {
     lappend target_library $s32lib/saed32rvt_tt1p05v25c.db
 
-    # Add SRAM macros if USESRAM = 1
-    if {[info exists ::env(USESRAM)] && $::env(USESRAM) == 1} {
-        # SAED32 SRAM macros (adjust paths based on actual library structure)
-        # Note: These paths may need adjustment based on your SAED32 installation
-        if {[file exists $::env(SAED32)/lib/sram]} {
-            set sram_path $::env(SAED32)/lib/sram/db_nldm
-            if {[file exists $sram_path/SRAM1RW64x8.db]} {
-                lappend target_library $sram_path/SRAM1RW64x8.db
-            }
-            if {[file exists $sram_path/SRAM2RW64x4.db]} {
-                lappend target_library $sram_path/SRAM2RW64x4.db
-            }
-            if {[file exists $sram_path/SRAM2RW128x32.db]} {
-                lappend target_library $sram_path/SRAM2RW128x32.db
-            }
-        }
+    # Add SAED32 SRAM timing library (consolidated db covers all macros:
+    # SRAM1RW64x8, SRAM2RW64x4, SRAM2RW128x32, etc.)
+    # This is needed whenever SAED32_SRAM is defined (even with USESRAM=0 for
+    # the syn_rv64imc / syn_xqnn configs that have DCACHE/ICACHE enabled).
+    set sram_db $::env(SAED32)/lib/sram/db_nldm/saed32sram_tt1p05v25c.db
+    if {[file exists $sram_db]} {
+        lappend target_library $sram_db
+        lappend search_path $::env(SAED32)/lib/sram/db_nldm
     }
 
     if {$tech == "saed32psyn"} {
         set mw_reference_library [list ]
         lappend mw_reference_library $MW_REFERENCE_LIBRARY
-        # Add SRAM MW libraries if USESRAM = 1
-        if {[info exists ::env(USESRAM)] && $::env(USESRAM) == 1} {
-            # Add SRAM milkyway references here if needed
-        }
     }
 }
 
